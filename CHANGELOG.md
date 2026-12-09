@@ -15,6 +15,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   pedantic, PR-title lint, gitleaks, Dependabot, issue forms and labels as code.
 - Claude Code hooks (secret protection, checks after each edit) and a dev container, from
   my-starter-kit v0.3.
+- Tooling from my-starter-kit v0.5: OpenSSF Scorecard, dependency review, zizmor, the `main`
+  ruleset as a file, a shared `.agents/skills` folder, `.gitattributes` and `make check`.
 
 ### Changed
 
