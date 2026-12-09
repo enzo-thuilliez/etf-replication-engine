@@ -1,7 +1,9 @@
 name: PR title
 
+# `pull_request`, not `pull_request_target`: the check only reads the title, so it needs no
+# secrets and no write token, even on forks.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:

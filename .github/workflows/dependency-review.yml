@@ -1,0 +1,25 @@
+name: Dependency review
+
+# Fails a PR that adds a dependency with a known high-severity vulnerability. Needs the
+# dependency graph, turned on with Dependabot alerts (kickoff does it; otherwise
+# `gh api -X PUT repos/OWNER/REPO/vulnerability-alerts`). Private repositories also need
+# GitHub Advanced Security, so the job is skipped there.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Every action is pinned to a commit SHA, with its tag in a comment; Dependabot bumps both.
+
+jobs:
+  review:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
