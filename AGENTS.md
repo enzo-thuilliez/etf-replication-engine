@@ -11,7 +11,7 @@ the LangChain agent in `src/agent/`. It is an **interface contract**, written be
 implementation exists, so that the engine, the MCP layer, and the agent are all built towards the
 same expectations. See [PROJECT.md](PROJECT.md) for the domain background behind each tool.
 
-> **Current stage: Phase 1 (engine + MCP tools MVP), see [ROADMAP.md](ROADMAP.md).** Do not
+> **Current stage: Phase 1 (engine + MCP tools MVP), see the [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).** Do not
 > assume any of the business logic described in PROJECT.md or AGENTS.md already exists in code —
 > check before referencing a function, tool, or type as if it's real.
 >

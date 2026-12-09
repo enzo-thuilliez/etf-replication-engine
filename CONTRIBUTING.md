@@ -84,4 +84,4 @@ way.
 - [AGENTS.md](AGENTS.md) when the MCP tool or agent behaviour contract changes, in the same PR.
 - [DECISIONS.md](DECISIONS.md) for decisions with trade-offs (add an ADR).
 - [CHANGELOG.md](CHANGELOG.md) under `Unreleased` for every PR.
-- [ROADMAP.md](ROADMAP.md) checkboxes when a PR completes a roadmap item.
+- The [milestones](https://github.com/enzo-thuilliez/etf-replication-engine/milestones) when the plan changes (one milestone per phase, its deliverables in the description; open a phase's issues when it starts).

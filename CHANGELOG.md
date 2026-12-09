@@ -22,3 +22,5 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - CI: docs built with warnings denied, README diagram check, and an optional agent PR review.
 - README architecture diagram linked to the code with `%% node: path` comments.
+- Roadmap: one GitHub milestone per phase (deliverables in its description) instead of
+  `ROADMAP.md`.

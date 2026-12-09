@@ -9,7 +9,7 @@
 ![Rust](https://img.shields.io/badge/engine-Rust%20%2B%20HiGHS-111?style=flat-square)
 ![MCP](https://img.shields.io/badge/tools-MCP-111?style=flat-square)
 
-[What it does](#what-it-does) · [How it works](#how-it-works) · [Stack](#stack) · [Development](#development) · [Roadmap](ROADMAP.md)
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Stack](#stack) · [Development](#development) · [Roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones)
 
 </div>
 
@@ -20,7 +20,7 @@ and an agent lets you ask for it in plain language: *"rebalance against the new 
 turnover under 5%, what does it cost me in tracking error?"*
 
 > **Status:** scaffolding. Workspace, CI and specs are in place; the optimizer, MCP tools and
-> agent are not built yet. See [ROADMAP.md](ROADMAP.md).
+> agent are not built yet. See the [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).
 
 ## What it does
 

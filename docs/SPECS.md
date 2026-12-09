@@ -9,7 +9,7 @@ It complements, but does not replace:
   implementation detail.
 - [AGENTS.md](../AGENTS.md) — the tool *contract* (purpose, principles, determinism). This
   document fills in the exact types behind that contract's "conceptual" input/output descriptions.
-- [ROADMAP.md](../ROADMAP.md) — when this spec is implemented (Phase 1).
+- [Roadmap milestones](https://github.com/enzo-thuilliez/etf-replication-engine/milestones) — when this spec is implemented (Phase 1).
 
 > Status: design only, nothing below is implemented yet. Field names use `snake_case` because
 > they're the wire format (MCP tool JSON / axum API JSON) as well as the natural `serde` mapping
@@ -193,7 +193,7 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 ## 4. Deliberate simplifications (v0 vs. a real production engine)
 
 These are explicit, not accidental — each is a scope cut made to keep Phase 1 shippable in a few
-days (see ROADMAP.md), not a claim that this is how a real replication engine would work.
+days (see the Phase 1 milestone), not a claim that this is how a real replication engine would work.
 
 - **The solver minimizes an L1 proxy, not the real (co)variance-based tracking error.**
   `optimize_basket` solves a **linear program**: minimize `Σ |basket_weight_i − index_weight_i|`
@@ -234,5 +234,5 @@ days (see ROADMAP.md), not a claim that this is how a real replication engine wo
 - Automatic Rust↔TS type generation (`ts-rs`/`typeshare` wiring) — arrives with the frontend
   (Phase 2); v0's types exist only in Rust.
 - The web dashboard, the LangChain agent, and the evaluation harness — separate phases (see
-  [ROADMAP.md](../ROADMAP.md)).
+  [milestones](https://github.com/enzo-thuilliez/etf-replication-engine/milestones)).
 - Docker/Compose deployment, load/perf testing.
