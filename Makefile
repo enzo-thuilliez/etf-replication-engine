@@ -1,9 +1,11 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help build test lint fmt run-engine run-mcp run-web run-agent
+.PHONY: help check build test lint fmt run-engine run-mcp run-web run-agent
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+
+check: lint test ## Everything CI checks: run before every PR
 
 build: ## Build the Rust workspace
 	cargo build --workspace

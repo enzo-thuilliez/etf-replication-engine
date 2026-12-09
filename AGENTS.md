@@ -80,9 +80,13 @@ pnpm -C web run dev
 uv sync
 uv run ruff check .
 
-# Or via Makefile targets: build, test, run-engine, run-mcp, run-web, run-agent
+# Or via Makefile targets: check, build, test, lint, fmt, run-engine, run-mcp, run-web, run-agent
 make help
+make check   # lint + tests, everything CI checks: run before every PR
 ```
+
+Project skills live in `.agents/skills/` (shared with Codex, Cursor, Copilot);
+`.claude/skills` is a symlink to it: add skills there, never replace the link.
 
 ### Docs to keep in sync
 

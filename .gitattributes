@@ -1,0 +1,26 @@
+# Line endings: LF in the repository and in every checkout, so shell scripts and the Claude
+# Code hooks keep working on Windows and WSL. Windows-only scripts keep CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: no line-ending conversion, no text diff.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+
+# Generated files: folded in pull request diffs and left out of the GitHub language bar.
+CHANGELOG.md linguist-generated
+skills-lock.json linguist-generated
+
+# This repo's generated files.
+uv.lock linguist-generated
+Cargo.lock linguist-generated
+web/pnpm-lock.yaml linguist-generated
