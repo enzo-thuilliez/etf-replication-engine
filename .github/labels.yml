@@ -11,7 +11,7 @@
   description: "Index and price data"
 - name: "area:docs"
   color: "0e8a16"
-  description: "README, AGENTS, DECISIONS, ROADMAP, SPECS"
+  description: "README, AGENTS, DECISIONS, SPECS"
 - name: "area:engine"
   color: "0e8a16"
   description: "Rust optimization library (engine/)"
