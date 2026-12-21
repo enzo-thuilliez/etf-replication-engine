@@ -21,6 +21,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and one `ToolError` shape for every tool.
 - v0 dataset: 30-ticker universe, illustrative `us_large_cap_30` index and a reproducible
   synthetic return history, loaded by `engine::Dataset`.
+- `compute_tracking_error`: annualized tracking error and volatilities in bps, with active
+  weight by sector.
 
 ### Changed
 
