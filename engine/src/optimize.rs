@@ -17,6 +17,13 @@
 //! The objective is an L1 proxy of tracking error; the reported `expected_tracking_error_bps`
 //! is the real, return-based figure from [`compute_tracking_error`].
 //!
+//! **Tie-break.** When a bound binds, many baskets share the optimal L1 value (weight capped
+//! away from one name can go to any other at the same cost), and a plain LP returns one vertex,
+//! which piles it on a single name. A small secondary term `ε · Σ d_i²` picks, among the
+//! L1-optimal baskets, the one that spreads that weight evenly. `d_i²` is approximated by a
+//! convex piecewise-linear function (pieces of width 0.0025, slopes `(2k − 1) · 0.0025`), so the
+//! problem stays an LP (or a MIP with `max_positions`). See DECISIONS.md (ADR 0001).
+//!
 //! **Cardinality.** When `max_positions = Some(k)` the problem becomes a MIP: one binary `z_i`
 //! per security says whether it is held, with
 //!
@@ -44,6 +51,15 @@ use crate::tracking_error::{compute_tracking_error, TrackingErrorRequest, BPS_PE
 
 /// Solver weights below this are reported as 0 and dropped from the basket.
 pub const ZERO_WEIGHT_TOLERANCE: f64 = 1e-9;
+/// Weight of the tie-break term against the L1 term. Small enough that the tie-break never
+/// buys a lower secondary cost with a higher L1 cost (its marginal cost stays far below 1).
+const TIE_BREAK_WEIGHT: f64 = 1e-3;
+/// Width of each linear piece of the tie-break's approximation of `d²`.
+const TIE_BREAK_STEP: f64 = 0.0025;
+/// Number of bounded pieces (covering deviations up to `40 × 0.0025 = 0.1`); one more,
+/// unbounded piece takes any larger deviation at the next slope.
+const TIE_BREAK_PIECES: usize = 40;
+
 /// Slack on the bound checks, so `max_weight × n` landing a rounding error below 1 still counts
 /// as feasible.
 const FEASIBILITY_TOLERANCE: f64 = 1e-9;
@@ -125,7 +141,13 @@ pub fn optimize_basket(
         .iter()
         .map(|c| (c.ticker.as_str(), c.weight))
         .collect();
-    let solved = match solve(&universe, &index_weights, current.as_ref(), constraints)? {
+    let solved = match solve(
+        &universe,
+        &index_weights,
+        current.as_ref(),
+        constraints,
+        TieBreak::On,
+    )? {
         Ok(solved) => solved,
         Err(reason) => return Ok(OptimizeResult::infeasible(reason)),
     };
@@ -203,6 +225,14 @@ fn current_weights<'a>(
     ))
 }
 
+/// Whether to add the tie-break term (always on outside tests, which compare against it off).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TieBreak {
+    On,
+    #[cfg(test)]
+    Off,
+}
+
 /// Builds and solves the LP (or the MIP when `max_positions` is set). Returns one weight per
 /// universe ticker (same order), or `Err(reason)` inside the `Ok` when `HiGHS` proves the
 /// problem infeasible.
@@ -211,6 +241,7 @@ fn solve(
     index_weights: &BTreeMap<&str, f64>,
     current: Option<&BTreeMap<&str, f64>>,
     constraints: &Constraints,
+    tie_break: TieBreak,
 ) -> Result<Result<Vec<f64>, String>, ToolError> {
     let cost_rate = constraints.transaction_cost_bps / BPS_PER_UNIT;
     let mut vars = ProblemVariables::new();
@@ -245,6 +276,24 @@ fn solve(
         model_constraints.push(constraint!(deviation >= w - target));
         model_constraints.push(constraint!(deviation >= target - w));
         objective += deviation;
+
+        if tie_break == TieBreak::On {
+            // d = Σ pieces; piece k costs ε·(2k − 1)·step per unit, so filling the pieces in
+            // order (which convexity guarantees) gives ε·Σ ≈ ε·d².
+            let mut pieces = Expression::from(0.0);
+            for k in 1..=TIE_BREAK_PIECES + 1 {
+                let piece = if k <= TIE_BREAK_PIECES {
+                    vars.add(variable().min(0.0).max(TIE_BREAK_STEP))
+                } else {
+                    vars.add(variable().min(0.0))
+                };
+                #[allow(clippy::cast_precision_loss)] // k ≤ 41
+                let slope = (2 * k - 1) as f64 * TIE_BREAK_STEP;
+                objective += TIE_BREAK_WEIGHT * slope * piece;
+                pieces += piece;
+            }
+            model_constraints.push(constraint!(deviation == pieces));
+        }
 
         if let Some(current) = current {
             let held = current.get(ticker).copied().unwrap_or(0.0);
@@ -846,6 +895,160 @@ mod cardinality_tests {
         assert_eq!(
             serde_json::to_string(&first).expect("json"),
             serde_json::to_string(&second).expect("json")
+        );
+    }
+}
+
+#[cfg(test)]
+mod tie_break_tests {
+    use super::*;
+    use crate::dataset::INDEX_ID;
+
+    fn solve_builtin(
+        data: &Dataset,
+        constraints: &Constraints,
+        tie_break: TieBreak,
+    ) -> BTreeMap<String, f64> {
+        let index = data.index(INDEX_ID).expect("index");
+        let universe: Vec<&str> = index
+            .constituents
+            .iter()
+            .map(|c| c.ticker.as_str())
+            .collect();
+        let index_weights: BTreeMap<&str, f64> = index
+            .constituents
+            .iter()
+            .map(|c| (c.ticker.as_str(), c.weight))
+            .collect();
+        let weights = solve(&universe, &index_weights, None, constraints, tie_break)
+            .expect("solver")
+            .expect("feasible");
+        universe
+            .iter()
+            .map(|t| (*t).to_owned())
+            .zip(weights)
+            .collect()
+    }
+
+    fn l1(data: &Dataset, weights: &BTreeMap<String, f64>) -> f64 {
+        data.index(INDEX_ID)
+            .expect("index")
+            .constituents
+            .iter()
+            .map(|c| (weights[&c.ticker] - c.weight).abs())
+            .sum()
+    }
+
+    fn tracking_error(data: &Dataset, weights: &BTreeMap<String, f64>) -> f64 {
+        let basket = Basket {
+            positions: weights
+                .iter()
+                .filter(|(_, w)| **w > ZERO_WEIGHT_TOLERANCE)
+                .map(|(ticker, weight)| BasketPosition {
+                    ticker: ticker.clone(),
+                    weight: *weight,
+                })
+                .collect(),
+        };
+        compute_tracking_error(
+            data,
+            &TrackingErrorRequest {
+                index_id: INDEX_ID.to_owned(),
+                basket,
+                lookback_days: None,
+            },
+        )
+        .expect("report")
+        .tracking_error_bps
+    }
+
+    fn cases() -> Vec<Constraints> {
+        vec![
+            Constraints::default(),
+            Constraints {
+                max_weight: 0.08,
+                ..Constraints::default()
+            },
+            Constraints {
+                max_weight: 0.05,
+                ..Constraints::default()
+            },
+            Constraints {
+                min_weight: 0.02,
+                max_weight: 0.1,
+                ..Constraints::default()
+            },
+            Constraints {
+                max_positions: Some(10),
+                ..Constraints::default()
+            },
+            Constraints {
+                min_weight: 0.05,
+                max_weight: 0.2,
+                max_positions: Some(12),
+                ..Constraints::default()
+            },
+        ]
+    }
+
+    #[test]
+    fn the_l1_part_of_the_optimum_is_unchanged() {
+        let data = Dataset::builtin().expect("builtin dataset");
+        for constraints in cases() {
+            let with = l1(&data, &solve_builtin(&data, &constraints, TieBreak::On));
+            let without = l1(&data, &solve_builtin(&data, &constraints, TieBreak::Off));
+            assert!(
+                (with - without).abs() < 1e-7,
+                "{constraints:?}: L1 {with} with the tie-break, {without} without"
+            );
+        }
+    }
+
+    #[test]
+    fn capped_weight_is_spread_over_the_other_names() {
+        // max 0.08 cuts AAPL 0.04, MSFT 0.04, NVDA 0.02 (AMZN sits at the cap): 0.10 to place
+        // on the 26 names below the cap, 0.1/26 ≈ 0.0038 each when spread evenly.
+        let data = Dataset::builtin().expect("builtin dataset");
+        let constraints = Constraints {
+            max_weight: 0.08,
+            ..Constraints::default()
+        };
+        let spread = solve_builtin(&data, &constraints, TieBreak::On);
+        let even_share = 0.10 / 26.0;
+        for c in &data.index(INDEX_ID).expect("index").constituents {
+            if c.weight < 0.08 {
+                let added = spread[&c.ticker] - c.weight;
+                assert!(
+                    added <= even_share + TIE_BREAK_STEP + 1e-9,
+                    "{} receives {added}, even share {even_share}",
+                    c.ticker
+                );
+            }
+        }
+
+        let piled = solve_builtin(&data, &constraints, TieBreak::Off);
+        let (te_spread, te_piled) = (
+            tracking_error(&data, &spread),
+            tracking_error(&data, &piled),
+        );
+        assert!(
+            te_spread < te_piled,
+            "TE {te_spread} with the tie-break, {te_piled} without"
+        );
+    }
+
+    #[test]
+    fn tie_break_lowers_the_tracking_error_under_cardinality() {
+        let data = Dataset::builtin().expect("builtin dataset");
+        let constraints = Constraints {
+            max_positions: Some(10),
+            ..Constraints::default()
+        };
+        let with = tracking_error(&data, &solve_builtin(&data, &constraints, TieBreak::On));
+        let without = tracking_error(&data, &solve_builtin(&data, &constraints, TieBreak::Off));
+        assert!(
+            with < without,
+            "TE {with} with the tie-break, {without} without"
         );
     }
 }
