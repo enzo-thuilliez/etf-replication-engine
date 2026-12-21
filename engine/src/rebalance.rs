@@ -210,7 +210,7 @@ mod tests {
     fn identical_baskets_need_no_trade() {
         let b = basket(&[("AAA", 0.7), ("CCC", 0.3)]);
         let result = simulate_rebalance(&toy(), &request(b.clone(), b, 10.0)).expect("result");
-        assert!(result.trades.is_empty());
+        assert_eq!(result.trades, Vec::<Trade>::new());
         assert_eq!(result.turnover.to_bits(), 0.0_f64.to_bits());
         assert_eq!(result.total_cost_bps.to_bits(), 0.0_f64.to_bits());
     }
@@ -226,7 +226,7 @@ mod tests {
             ),
         )
         .expect("result");
-        assert!(result.trades.is_empty());
+        assert_eq!(result.trades, Vec::<Trade>::new());
     }
 
     #[test]
