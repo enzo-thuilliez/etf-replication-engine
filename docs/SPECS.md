@@ -177,7 +177,7 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 
 | Field | Type | Notes |
 |---|---|---|
-| `trades` | `Trade[]` | One entry per ticker whose weight changes between `current_basket` and `target_basket`. |
+| `trades` | `Trade[]` | One entry per ticker whose weight changes by more than `1e-9` (solver noise) between `current_basket` and `target_basket`, sorted by ticker. A ticker in only one basket counts as weight 0 in the other. |
 | `total_cost_bps` | `number` | `transaction_cost_bps × turnover`. |
 | `turnover` | `number` | `Σ \|target_weight − current_weight\| / 2`, in `[0, 1]`. |
 
