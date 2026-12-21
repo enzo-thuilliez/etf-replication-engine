@@ -25,6 +25,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   weight by sector.
 - `optimize_basket`: L1 tracking proxy with an optional flat trading cost, solved as an LP with
   `good_lp` + HiGHS, with infeasibility reasons naming the binding constraint.
+- `simulate_rebalance`: trade list, turnover and flat-rate cost between two baskets.
 
 ### Changed
 
