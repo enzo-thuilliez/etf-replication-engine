@@ -1,6 +1,7 @@
 //! `optimize_basket` (docs/SPECS.md §2 and §4, AGENTS.md contract).
 //!
-//! A linear program solved with `good_lp` + `HiGHS`, over one weight `w_i` per security of the
+//! A linear (or, with `max_positions`, mixed-integer) program solved with `good_lp` +
+//! `HiGHS`, over one weight `w_i` per security of the
 //! candidate universe:
 //!
 //! ```text
@@ -16,9 +17,17 @@
 //! The objective is an L1 proxy of tracking error; the reported `expected_tracking_error_bps`
 //! is the real, return-based figure from [`compute_tracking_error`].
 //!
-//! In this LP `min_weight` applies to every security of the universe (none can be left at 0).
-//! "Either 0 or at least `min_weight`" needs a binary per security and arrives with the MIP
-//! of `max_positions` (#6).
+//! **Cardinality.** When `max_positions = Some(k)` the problem becomes a MIP: one binary `z_i`
+//! per security says whether it is held, with
+//!
+//! ```text
+//! min_weight · z_i ≤ w_i ≤ max_weight · z_i,   Σ z_i ≤ k
+//! ```
+//!
+//! so a security is either not held or held between the bounds. When `max_positions` is `None`
+//! the problem stays a pure LP, where `min_weight` applies to every security of the universe
+//! (an LP cannot express "0 or at least `min_weight`"). The MIP is solved to a zero optimality
+//! gap, so its answer does not depend on when the branch and bound stops.
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -93,8 +102,8 @@ impl OptimizeResult {
 /// # Errors
 ///
 /// - [`ToolError::UnknownIndex`] / [`ToolError::UnknownTicker`] for ids outside the dataset;
-/// - [`ToolError::InvalidConstraints`] for incoherent constraints, a duplicate universe ticker,
-///   or `max_positions` (not supported by the LP yet);
+/// - [`ToolError::InvalidConstraints`] for incoherent constraints or a duplicate universe
+///   ticker;
 /// - [`ToolError::InvalidBasket`] for a malformed `current_basket`;
 /// - [`ToolError::SolverError`] if `HiGHS` fails for a reason other than infeasibility.
 pub fn optimize_basket(
@@ -104,14 +113,6 @@ pub fn optimize_basket(
     let index = data.index(&request.index_id)?;
     let constraints = &request.constraints;
     constraints.validate()?;
-    if let Some(k) = constraints.max_positions {
-        return Err(ToolError::InvalidConstraints {
-            reason: format!(
-                "max_positions={k} is not supported yet: the cardinality constraint (MIP) is \
-                 not implemented; omit it or set it to null"
-            ),
-        });
-    }
     let universe = resolve_universe(data, request)?;
     let current = current_weights(data, request.current_basket.as_ref())?;
 
@@ -124,7 +125,7 @@ pub fn optimize_basket(
         .iter()
         .map(|c| (c.ticker.as_str(), c.weight))
         .collect();
-    let solved = match solve_lp(&universe, &index_weights, current.as_ref(), constraints)? {
+    let solved = match solve(&universe, &index_weights, current.as_ref(), constraints)? {
         Ok(solved) => solved,
         Err(reason) => return Ok(OptimizeResult::infeasible(reason)),
     };
@@ -202,9 +203,10 @@ fn current_weights<'a>(
     ))
 }
 
-/// Builds and solves the LP. Returns one weight per universe ticker (same order), or
-/// `Err(reason)` inside the `Ok` when `HiGHS` proves the problem infeasible.
-fn solve_lp(
+/// Builds and solves the LP (or the MIP when `max_positions` is set). Returns one weight per
+/// universe ticker (same order), or `Err(reason)` inside the `Ok` when `HiGHS` proves the
+/// problem infeasible.
+fn solve(
     universe: &[&str],
     index_weights: &BTreeMap<&str, f64>,
     current: Option<&BTreeMap<&str, f64>>,
@@ -212,18 +214,31 @@ fn solve_lp(
 ) -> Result<Result<Vec<f64>, String>, ToolError> {
     let cost_rate = constraints.transaction_cost_bps / BPS_PER_UNIT;
     let mut vars = ProblemVariables::new();
+    // In the MIP the bounds move onto the binaries: w_i itself only needs w_i ≥ 0.
+    let (lower, upper) = match constraints.max_positions {
+        Some(_) => (0.0, constraints.max_weight),
+        None => (constraints.min_weight, constraints.max_weight),
+    };
     let weights: Vec<Variable> = universe
         .iter()
-        .map(|_| {
-            vars.add(
-                variable()
-                    .min(constraints.min_weight)
-                    .max(constraints.max_weight),
-            )
-        })
+        .map(|_| vars.add(variable().min(lower).max(upper)))
         .collect();
     let mut objective = Expression::from(0.0);
     let mut model_constraints = Vec::new();
+    if let Some(k) = constraints.max_positions {
+        let held: Vec<Variable> = universe
+            .iter()
+            .map(|_| vars.add(variable().binary()))
+            .collect();
+        for (&w, &z) in weights.iter().zip(&held) {
+            model_constraints.push(constraint!(w <= constraints.max_weight * z));
+            model_constraints.push(constraint!(w >= constraints.min_weight * z));
+        }
+        let count: Expression = held.iter().sum();
+        #[allow(clippy::cast_precision_loss)] // a position count is far below 2^52
+        let cap = k as f64;
+        model_constraints.push(constraint!(count <= cap));
+    }
     for (&ticker, &w) in universe.iter().zip(&weights) {
         let target = index_weights.get(ticker).copied().unwrap_or(0.0);
         let deviation = vars.add(variable().min(0.0));
@@ -242,20 +257,27 @@ fn solve_lp(
     let total: Expression = weights.iter().sum();
     model_constraints.push(constraint!(total == 1.0));
 
-    let mut problem = vars
-        .minimise(objective)
-        .using(highs)
-        .set_threads(1)
-        .with_all(model_constraints);
+    let mut problem = vars.minimise(objective).using(highs).set_threads(1);
+    if constraints.max_positions.is_some() {
+        problem = problem
+            .set_mip_rel_gap(0.0)
+            .map_err(|error| ToolError::SolverError {
+                reason: error.to_string(),
+            })?;
+    }
+    let mut problem = problem.with_all(model_constraints);
     problem.set_verbose(false);
 
     match problem.solve() {
         Ok(solution) => Ok(Ok(weights.iter().map(|&w| solution.value(w)).collect())),
         Err(ResolutionError::Infeasible) => Ok(Err(format!(
-            "no basket satisfies min_weight={}, max_weight={} and full investment over the \
+            "no basket satisfies min_weight={}, max_weight={}{} and full investment over the \
              {}-security universe",
             constraints.min_weight,
             constraints.max_weight,
+            constraints
+                .max_positions
+                .map_or(String::new(), |k| format!(", max_positions={k}")),
             universe.len()
         ))),
         Err(error) => Err(ToolError::SolverError {
@@ -265,10 +287,22 @@ fn solve_lp(
 }
 
 /// Bound-only infeasibility, detected before solving so the reason names the constraint.
+/// Combinations it cannot see (e.g. `min_weight = max_weight = 0.3`, where no count of
+/// positions sums to 1) are left to `HiGHS`.
 #[allow(clippy::cast_precision_loss)] // a universe size is far below 2^52
 fn bound_infeasibility(constraints: &Constraints, universe_size: usize) -> Option<String> {
     if universe_size == 0 {
         return Some("the universe is empty: there is nothing to hold".to_owned());
+    }
+    if let Some(k) = constraints.max_positions {
+        let max_total = constraints.max_weight * k as f64;
+        if k < universe_size && max_total < 1.0 - FEASIBILITY_TOLERANCE {
+            return Some(format!(
+                "max_positions={k} × max_weight={} = {max_total} < 1: {k} positions cannot hold \
+                 the whole basket; raise max_positions or max_weight",
+                constraints.max_weight
+            ));
+        }
     }
     let n = universe_size as f64;
     let max_total = constraints.max_weight * n;
@@ -279,8 +313,9 @@ fn bound_infeasibility(constraints: &Constraints, universe_size: usize) -> Optio
             constraints.max_weight
         ));
     }
+    // With max_positions, min_weight only binds held securities, so the basket can hold fewer.
     let min_total = constraints.min_weight * n;
-    if min_total > 1.0 + FEASIBILITY_TOLERANCE {
+    if constraints.max_positions.is_none() && min_total > 1.0 + FEASIBILITY_TOLERANCE {
         return Some(format!(
             "min_weight={} × {universe_size} securities in the universe = {min_total} > 1: \
              every security must hold at least min_weight, which over-invests the basket; \
@@ -595,19 +630,6 @@ mod tests {
             optimize_basket(
                 &data,
                 &OptimizeRequest {
-                    constraints: Constraints {
-                        max_positions: Some(2),
-                        ..Constraints::default()
-                    },
-                    ..request()
-                }
-            ),
-            Err(ToolError::InvalidConstraints { .. })
-        ));
-        assert!(matches!(
-            optimize_basket(
-                &data,
-                &OptimizeRequest {
                     current_basket: Some(Basket::default()),
                     ..request()
                 }
@@ -631,6 +653,199 @@ mod tests {
                 max_weight: 0.05,
                 ..Constraints::default()
             }
+        );
+    }
+}
+
+#[cfg(test)]
+mod cardinality_tests {
+    use super::*;
+    use crate::dataset::INDEX_ID;
+
+    /// Index A 50%, B 30%, C 20%.
+    fn toy() -> Dataset {
+        Dataset::from_csv(
+            "ticker,name,sector\nAAA,Alpha,Tech\nBBB,Beta,Energy\nCCC,Gamma,Utilities\n",
+            "ticker,weight\nAAA,0.5\nBBB,0.3\nCCC,0.2\n",
+            "day,AAA,BBB,CCC\n1,0.01,-0.01,0.002\n2,-0.02,0.01,0.0\n3,0.015,0.005,-0.004\n",
+        )
+        .expect("toy dataset")
+    }
+
+    fn request(constraints: Constraints) -> OptimizeRequest {
+        OptimizeRequest {
+            index_id: INDEX_ID.to_owned(),
+            universe: None,
+            constraints,
+            current_basket: None,
+        }
+    }
+
+    fn capped(k: usize) -> Constraints {
+        Constraints {
+            max_positions: Some(k),
+            ..Constraints::default()
+        }
+    }
+
+    fn weights(result: &OptimizeResult) -> Vec<(String, f64)> {
+        result
+            .basket
+            .as_ref()
+            .expect("feasible basket")
+            .positions
+            .iter()
+            .map(|p| (p.ticker.clone(), (p.weight * 1e7).round() / 1e7))
+            .collect()
+    }
+
+    #[test]
+    fn one_position_holds_the_largest_constituent() {
+        // With one name at weight 1, L1 = 2·(1 − index_i): smallest for the largest weight.
+        let result = optimize_basket(&toy(), &request(capped(1))).expect("result");
+        assert_eq!(weights(&result), vec![("AAA".to_owned(), 1.0)]);
+    }
+
+    #[test]
+    fn hand_checked_two_positions_under_a_cap() {
+        // k = 2, max 0.5: each pair must be 0.5 / 0.5. L1 of {A,B} = 0 + 0.2 + 0.2 = 0.4,
+        // {A,C} = 0 + 0.3 + 0.3 = 0.6, {B,C} = 0.5 + 0.2 + 0.3 = 1.0, so {A,B} wins.
+        let result = optimize_basket(
+            &toy(),
+            &request(Constraints {
+                max_weight: 0.5,
+                ..capped(2)
+            }),
+        )
+        .expect("result");
+        assert_eq!(
+            weights(&result),
+            vec![("AAA".to_owned(), 0.5), ("BBB".to_owned(), 0.5)]
+        );
+    }
+
+    #[test]
+    fn cardinality_is_respected_on_the_builtin_index() {
+        let data = Dataset::builtin().expect("builtin dataset");
+        for k in [5, 10, 20] {
+            let result = optimize_basket(
+                &data,
+                &request(Constraints {
+                    max_weight: 0.25,
+                    ..capped(k)
+                }),
+            )
+            .expect("result");
+            let basket = result.basket.expect("basket");
+            assert!(
+                basket.positions.len() <= k,
+                "k={k}: {}",
+                basket.positions.len()
+            );
+            assert_eq!(basket.validate(), Ok(()));
+            assert!(result.expected_tracking_error_bps.expect("te") > 0.0);
+        }
+    }
+
+    #[test]
+    fn min_weight_binds_only_held_positions() {
+        // In the LP, min_weight=0.05 over 30 names is a floor on every name. With max_positions
+        // the basket holds at most 10 names, each at 0.05 or more, the rest at 0.
+        let data = Dataset::builtin().expect("builtin dataset");
+        let result = optimize_basket(
+            &data,
+            &request(Constraints {
+                min_weight: 0.05,
+                ..capped(10)
+            }),
+        )
+        .expect("result");
+        let basket = result.basket.expect("basket");
+        assert!(basket.positions.len() <= 10);
+        assert!(basket.positions.iter().all(|p| p.weight >= 0.05 - 1e-9));
+    }
+
+    #[test]
+    fn too_few_positions_for_the_cap_is_infeasible_with_a_reason() {
+        let data = Dataset::builtin().expect("builtin dataset");
+        let result = optimize_basket(
+            &data,
+            &request(Constraints {
+                max_weight: 0.1,
+                ..capped(5)
+            }),
+        )
+        .expect("result");
+        assert!(!result.feasible);
+        assert_eq!(result.basket, None);
+        assert_eq!(
+            result.infeasible_reason.as_deref(),
+            Some(
+                "max_positions=5 × max_weight=0.1 = 0.5 < 1: 5 positions cannot hold the whole \
+                 basket; raise max_positions or max_weight"
+            )
+        );
+    }
+
+    #[test]
+    fn infeasibility_only_the_solver_sees_names_max_positions() {
+        // min = max = 0.3: 3 names sum to 0.9, 4 to 1.2, no count sums to 1.
+        let result = optimize_basket(
+            &Dataset::builtin().expect("builtin dataset"),
+            &request(Constraints {
+                min_weight: 0.3,
+                max_weight: 0.3,
+                ..capped(10)
+            }),
+        )
+        .expect("result");
+        assert!(!result.feasible);
+        assert_eq!(
+            result.infeasible_reason.as_deref(),
+            Some(
+                "no basket satisfies min_weight=0.3, max_weight=0.3, max_positions=10 and full \
+                 investment over the 30-security universe"
+            )
+        );
+    }
+
+    #[test]
+    fn a_cap_at_or_above_the_universe_size_matches_the_lp() {
+        let data = Dataset::builtin().expect("builtin dataset");
+        let lp = optimize_basket(&data, &request(Constraints::default())).expect("lp");
+        let mip = optimize_basket(&data, &request(capped(30))).expect("mip");
+        assert_eq!(weights(&lp), weights(&mip));
+        let loose = optimize_basket(&data, &request(capped(100))).expect("mip");
+        assert_eq!(weights(&lp), weights(&loose));
+    }
+
+    #[test]
+    fn mip_is_deterministic() {
+        let data = Dataset::builtin().expect("builtin dataset");
+        let req = OptimizeRequest {
+            current_basket: Some(Basket {
+                positions: vec![
+                    BasketPosition {
+                        ticker: "AAPL".into(),
+                        weight: 0.6,
+                    },
+                    BasketPosition {
+                        ticker: "JPM".into(),
+                        weight: 0.4,
+                    },
+                ],
+            }),
+            ..request(Constraints {
+                max_weight: 0.2,
+                transaction_cost_bps: 25.0,
+                ..capped(8)
+            })
+        };
+        let first = optimize_basket(&data, &req).expect("result");
+        let second = optimize_basket(&data, &req).expect("result");
+        assert_eq!(
+            serde_json::to_string(&first).expect("json"),
+            serde_json::to_string(&second).expect("json")
         );
     }
 }
