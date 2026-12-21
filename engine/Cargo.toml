@@ -22,6 +22,7 @@ name = "gen-returns"
 path = "src/bin/gen_returns.rs"
 
 [dependencies]
+good_lp.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 
