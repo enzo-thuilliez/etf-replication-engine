@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
+default-run = "engine"
 description = "Core optimization engine: index-replication basket optimization, tracking-error computation, and rebalance simulation under transaction-cost constraints."
 
 [lib]
@@ -14,6 +15,11 @@ path = "src/lib.rs"
 [[bin]]
 name = "engine"
 path = "src/main.rs"
+
+# Regenerates the committed synthetic return history (`data/returns.csv`).
+[[bin]]
+name = "gen-returns"
+path = "src/bin/gen_returns.rs"
 
 [dependencies]
 serde.workspace = true
