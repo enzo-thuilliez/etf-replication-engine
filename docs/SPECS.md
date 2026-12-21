@@ -216,8 +216,10 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
   distances), subject to `min_weight`/`max_weight`/full-investment. Without `max_positions`,
   `min_weight` applies to every security of the universe (an LP cannot express "0 or at least
   `min_weight`"). The L1 objective is degenerate when bounds bind: weight capped away from one
-  name can be spread over the others in many ways at the same L1 cost, and the solver picks one
-  vertex (deterministically, but not the one with the lowest real tracking error). This keeps v0
+  name can be spread over the others in many ways at the same L1 cost. A small tie-break term,
+  `0.001 · Σ d_i²` with `d_i = |basket_weight_i − index_weight_i|` approximated by a convex
+  piecewise-linear function, picks among those the basket with the most even deviations without
+  changing the L1 value (DECISIONS.md, ADR 0001). This keeps v0
   solvable with `good_lp` + HiGHS as a pure LP. The *real* tracking-error metric — variance of
   the basket-vs-index return difference — is only computed for **reporting**, via
   `compute_tracking_error`, directly from the synthetic return series; it does not feed back into
