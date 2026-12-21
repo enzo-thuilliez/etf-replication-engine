@@ -150,13 +150,13 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 |---|---|---|---|
 | `index_id` | `string` | yes | |
 | `basket` | `Basket` | yes | |
-| `lookback_days` | `integer` | no | Defaults to the full synthetic history available (v0: 252 trading days, see §3). |
+| `lookback_days` | `integer` | no | Defaults to the full synthetic history available (v0: 252 trading days, see §3). Must be between 2 and the history length, else `InvalidConstraints`. The window is the most recent `lookback_days` days. |
 
 **Output**
 
 | Field | Type | Notes |
 |---|---|---|
-| `tracking_error_bps` | `number` | Annualized stdev of (basket return − index return) over the lookback window. |
+| `tracking_error_bps` | `number` | Annualized stdev of (basket return − index return) over the lookback window: sample stdev (n − 1) of daily returns at fixed weights, × √252. |
 | `basket_volatility_bps` | `number` | Annualized stdev of the basket's own return. |
 | `index_volatility_bps` | `number` | Annualized stdev of the index's own return. |
 | `active_weight_by_sector` | `Record<string, number>` | `basket sector weight − index sector weight`, per sector — the decomposition AGENTS.md asks for so the agent can explain *why* TE is what it is, not just report a number. |
