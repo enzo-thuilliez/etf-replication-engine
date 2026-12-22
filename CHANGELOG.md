@@ -31,6 +31,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with the same L1 value and a lower tracking error.
 - MCP server: `optimize_basket`, `compute_tracking_error` and `simulate_rebalance` over stdio
   (`rmcp`), with structured results and structured tool errors.
+- HTTP API (`mcp-server http`, `make run-api`): the same three operations as `POST` routes on
+  `127.0.0.1`, for the dashboard.
 
 ### Changed
 
