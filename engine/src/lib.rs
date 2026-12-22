@@ -7,9 +7,11 @@
 pub mod dataset;
 pub mod model;
 pub mod synthetic;
+pub mod tracking_error;
 
 pub use dataset::{DataError, Dataset};
 pub use model::{
     Basket, BasketPosition, Constraints, Index, IndexConstituent, Security, ToolError, Trade,
     TradeDirection,
 };
+pub use tracking_error::{compute_tracking_error, TrackingErrorReport, TrackingErrorRequest};
