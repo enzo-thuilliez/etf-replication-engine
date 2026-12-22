@@ -27,6 +27,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `good_lp` + HiGHS, with infeasibility reasons naming the binding constraint.
 - `simulate_rebalance`: trade list, turnover and flat-rate cost between two baskets.
 - `optimize_basket` cardinality: `max_positions` solved as a MIP, the LP path unchanged without it.
+- `optimize_basket` tie-break: capped weight is spread evenly instead of piling on one name,
+  with the same L1 value and a lower tracking error.
 
 ### Changed
 
