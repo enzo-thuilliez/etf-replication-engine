@@ -1,4 +1,4 @@
-//! The engine's three operations as MCP tools (contract: `AGENTS.md`, schemas: docs/SPECS.md §2).
+//! The engine's three operations as MCP tools (and, in [`http`], as an HTTP API) (contract: `AGENTS.md`, schemas: docs/SPECS.md §2).
 //!
 //! Every tool is a thin wrapper: it deserializes the request into the engine's own type, calls
 //! the engine function, and serializes the engine's result. No optimization logic lives here.
@@ -10,6 +10,8 @@
 //! normal result with `feasible: false`, not an error.
 
 use std::sync::Arc;
+
+pub mod http;
 
 use engine::{
     compute_tracking_error, optimize_basket, simulate_rebalance, Dataset, OptimizeRequest,
@@ -33,8 +35,14 @@ impl ReplicationServer {
     /// A server over `data`.
     #[must_use]
     pub fn new(data: Dataset) -> Self {
+        Self::shared(Arc::new(data))
+    }
+
+    /// A server over an already shared dataset (e.g. the one the HTTP API also uses).
+    #[must_use]
+    pub fn shared(data: Arc<Dataset>) -> Self {
         Self {
-            data: Arc::new(data),
+            data,
             tool_router: Self::tool_router(),
         }
     }

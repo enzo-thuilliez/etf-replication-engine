@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check build test lint fmt run-engine run-mcp run-web run-agent
+.PHONY: help check build test lint fmt run-engine run-mcp run-api run-web run-agent
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -28,8 +28,11 @@ fmt: ## Auto-format everything
 run-engine: ## Run the engine crate directly (dev/debug entrypoint, once implemented)
 	cargo run -p engine
 
-run-mcp: ## Run the MCP server (+ axum API)
+run-mcp: ## Run the MCP server over stdio (for MCP clients)
 	cargo run -p mcp-server
+
+run-api: ## Run the HTTP API on 127.0.0.1:8080 (same engine functions as the MCP tools)
+	cargo run -p mcp-server -- http
 
 run-web: ## Run the web dashboard (Vite dev server)
 	cd web && pnpm run dev

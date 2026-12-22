@@ -75,7 +75,8 @@ Requires Rust stable, Node 22 with pnpm, and Python 3.11+ with `uv`.
 make build      # cargo build --workspace
 make test       # Rust + Python tests
 make lint       # clippy (pedantic), rustfmt, ruff, eslint
-make run-mcp    # MCP server + HTTP API
+make run-mcp    # MCP server over stdio
+make run-api    # HTTP API on 127.0.0.1:8080
 make run-web    # dashboard dev server
 make run-agent  # agent
 ```
