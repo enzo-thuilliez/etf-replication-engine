@@ -19,6 +19,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ruleset as a file, a shared `.agents/skills` folder, `.gitattributes` and `make check`.
 - Engine v0 data model (`engine/src/model.rs`): shared types, constraint and basket validation,
   and one `ToolError` shape for every tool.
+- v0 dataset: 30-ticker universe, illustrative `us_large_cap_30` index and a reproducible
+  synthetic return history, loaded by `engine::Dataset`.
 
 ### Changed
 
