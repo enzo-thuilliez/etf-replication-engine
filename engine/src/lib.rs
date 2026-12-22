@@ -7,6 +7,7 @@
 pub mod dataset;
 pub mod model;
 pub mod optimize;
+pub mod rebalance;
 pub mod synthetic;
 pub mod tracking_error;
 
@@ -16,4 +17,5 @@ pub use model::{
     TradeDirection,
 };
 pub use optimize::{optimize_basket, OptimizeRequest, OptimizeResult};
+pub use rebalance::{simulate_rebalance, RebalanceRequest, RebalanceResult};
 pub use tracking_error::{compute_tracking_error, TrackingErrorReport, TrackingErrorRequest};
