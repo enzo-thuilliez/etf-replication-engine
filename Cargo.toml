@@ -19,7 +19,12 @@ good_lp = { version = "1.16", default-features = false, features = ["highs"] }
 schemars = "1"
 # MCP server: tool macros and the stdio transport.
 rmcp = { version = "3.16", default-features = false, features = ["server", "macros", "transport-io"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "net"] }
+# HTTP API for the dashboard.
+axum = "0.8"
+# Test-only: drive the axum router without a server.
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
 
 # Shared lints: every member opts in with `[lints] workspace = true`.
 [workspace.lints.rust]
