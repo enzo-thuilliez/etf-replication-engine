@@ -226,7 +226,11 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
 - **Cardinality makes the problem a MIP, not an LP, when set.** `max_positions` is implemented
   with a binary indicator variable per candidate security (HiGHS supports MIP); when
   `max_positions` is `None`, the solve stays a pure LP. This is called out because it's a real
-  complexity jump, not a free constraint to add.
+  complexity jump, not a free constraint to add. With the binaries, `min_weight` binds only held
+  securities (`min_weight · z_i ≤ w_i ≤ max_weight · z_i`, `Σ z_i ≤ max_positions`), and the
+  MIP is solved to a zero optimality gap so its answer is deterministic. `max_positions ×
+  max_weight < 1` (with fewer positions than securities) is reported as infeasible before
+  solving.
 - **Transaction cost is a single flat rate**, not a per-security bid-ask spread, market-impact
   curve, or tax. `transaction_cost_bps` applies uniformly to every unit of weight traded.
 - **No turnover budget or sector-neutrality constraint in the solver.** Both are described as
