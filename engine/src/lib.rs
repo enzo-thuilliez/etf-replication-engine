@@ -6,6 +6,7 @@
 
 pub mod dataset;
 pub mod model;
+pub mod optimize;
 pub mod synthetic;
 pub mod tracking_error;
 
@@ -14,4 +15,5 @@ pub use model::{
     Basket, BasketPosition, Constraints, Index, IndexConstituent, Security, ToolError, Trade,
     TradeDirection,
 };
+pub use optimize::{optimize_basket, OptimizeRequest, OptimizeResult};
 pub use tracking_error::{compute_tracking_error, TrackingErrorReport, TrackingErrorRequest};

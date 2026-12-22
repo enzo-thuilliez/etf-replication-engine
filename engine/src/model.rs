@@ -235,6 +235,13 @@ pub enum ToolError {
         /// Which rule the basket breaks.
         reason: String,
     },
+    /// The solver failed for a reason other than infeasibility (numerical trouble, internal
+    /// error). Never used for an infeasible problem, which is reported as such.
+    #[error("solver error: {reason}")]
+    SolverError {
+        /// The solver's own message.
+        reason: String,
+    },
 }
 
 #[cfg(test)]

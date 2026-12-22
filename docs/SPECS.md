@@ -105,6 +105,8 @@ pub enum ToolError {
     /// A basket is malformed: a weight outside [0, 1], a duplicate ticker, or weights that do
     /// not sum to 1.0 (within 1e-6).
     InvalidBasket { reason: String },
+    /// The solver failed for a reason other than infeasibility (numerical or internal error).
+    SolverError { reason: String },
 }
 ```
 
@@ -209,8 +211,13 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
 
 - **The solver minimizes an L1 proxy, not the real (co)variance-based tracking error.**
   `optimize_basket` solves a **linear program**: minimize `Σ |basket_weight_i − index_weight_i|`
-  (plus, if `current_basket` is given, `transaction_cost_bps × Σ |basket_weight_i −
-  current_weight_i|`), subject to `min_weight`/`max_weight`/full-investment. This keeps v0
+  (plus, if `current_basket` is given, `(transaction_cost_bps / 10 000) × Σ |basket_weight_i −
+  current_weight_i|`, the rate converted from bps to a fraction so both terms are weight
+  distances), subject to `min_weight`/`max_weight`/full-investment. Without `max_positions`,
+  `min_weight` applies to every security of the universe (an LP cannot express "0 or at least
+  `min_weight`"). The L1 objective is degenerate when bounds bind: weight capped away from one
+  name can be spread over the others in many ways at the same L1 cost, and the solver picks one
+  vertex (deterministically, but not the one with the lowest real tracking error). This keeps v0
   solvable with `good_lp` + HiGHS as a pure LP. The *real* tracking-error metric — variance of
   the basket-vs-index return difference — is only computed for **reporting**, via
   `compute_tracking_error`, directly from the synthetic return series; it does not feed back into
