@@ -17,6 +17,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   my-starter-kit v0.3.
 - Tooling from my-starter-kit v0.5: OpenSSF Scorecard, dependency review, zizmor, the `main`
   ruleset as a file, a shared `.agents/skills` folder, `.gitattributes` and `make check`.
+- Engine v0 data model (`engine/src/model.rs`): shared types, constraint and basket validation,
+  and one `ToolError` shape for every tool.
 
 ### Changed
 

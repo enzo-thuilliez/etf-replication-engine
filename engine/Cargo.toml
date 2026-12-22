@@ -16,8 +16,11 @@ name = "engine"
 path = "src/main.rs"
 
 [dependencies]
-# TODO: add once optimization logic lands — see PROJECT.md and docs/SPECS.md (forthcoming).
-# good_lp = { version = "1", features = ["highs"] }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

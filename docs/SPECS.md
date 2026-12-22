@@ -102,8 +102,20 @@ pub enum ToolError {
     UnknownTicker { ticker: String },
     UnknownIndex { index_id: String },
     InvalidConstraints { reason: String },
+    /// A basket is malformed: a weight outside [0, 1], a duplicate ticker, or weights that do
+    /// not sum to 1.0 (within 1e-6).
+    InvalidBasket { reason: String },
 }
 ```
+
+On the wire, a `ToolError` carries a `kind` tag in `snake_case`, e.g.
+`{"kind": "infeasible", "reason": "..."}` or `{"kind": "unknown_ticker", "ticker": "ZZZZ"}`.
+
+**Validation, before any computation.** `Constraints` must satisfy `0 ≤ min_weight ≤ max_weight ≤ 1`,
+`transaction_cost_bps ≥ 0`, all finite, and `max_positions ≥ 1` when set, else
+`InvalidConstraints`. Every `Basket` passed to a tool must be fully invested and long-only (each
+weight in `[0, 1]`, one position per ticker, weights summing to `1.0` within `1e-6`), else
+`InvalidBasket`. Unknown fields in a request are rejected rather than silently ignored.
 
 This directly implements AGENTS.md's principle #3 ("tools fail loudly and specifically") — an
 `Infeasible` error must always carry a human-readable `reason`, never just a boolean failure.
