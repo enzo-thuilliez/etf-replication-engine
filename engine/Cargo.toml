@@ -24,7 +24,12 @@ path = "src/bin/gen_returns.rs"
 [dependencies]
 good_lp.workspace = true
 serde.workspace = true
+schemars = { workspace = true, optional = true }
 thiserror.workspace = true
+
+[features]
+# Derives `schemars::JsonSchema` on the tool input and output types (used by mcp-server).
+schema = ["dep:schemars"]
 
 [dev-dependencies]
 serde_json.workspace = true

@@ -66,6 +66,7 @@ const FEASIBILITY_TOLERANCE: f64 = 1e-9;
 
 /// Input of `optimize_basket`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct OptimizeRequest {
     /// Target index id (v0: `us_large_cap_30`).
@@ -83,6 +84,7 @@ pub struct OptimizeRequest {
 
 /// Output of `optimize_basket`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct OptimizeResult {
     /// Whether a basket satisfies every constraint. If `false`, `basket` and

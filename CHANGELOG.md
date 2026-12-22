@@ -29,6 +29,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `optimize_basket` cardinality: `max_positions` solved as a MIP, the LP path unchanged without it.
 - `optimize_basket` tie-break: capped weight is spread evenly instead of piling on one name,
   with the same L1 value and a lower tracking error.
+- MCP server: `optimize_basket`, `compute_tracking_error` and `simulate_rebalance` over stdio
+  (`rmcp`), with structured results and structured tool errors.
 
 ### Changed
 
