@@ -20,6 +20,7 @@ use crate::optimize::ZERO_WEIGHT_TOLERANCE;
 
 /// Input of `simulate_rebalance`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct RebalanceRequest {
     /// The basket held today.
@@ -33,6 +34,7 @@ pub struct RebalanceRequest {
 
 /// Output of `simulate_rebalance`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct RebalanceResult {
     /// One trade per ticker whose weight changes, sorted by ticker.

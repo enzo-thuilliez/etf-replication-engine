@@ -23,6 +23,7 @@ pub const BPS_PER_UNIT: f64 = 10_000.0;
 
 /// Input of `compute_tracking_error`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct TrackingErrorRequest {
     /// Benchmark index id (v0: `us_large_cap_30`).
@@ -37,6 +38,7 @@ pub struct TrackingErrorRequest {
 
 /// Output of `compute_tracking_error`. Figures are annualized, in basis points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct TrackingErrorReport {
     /// Annualized standard deviation of (basket return − index return).
