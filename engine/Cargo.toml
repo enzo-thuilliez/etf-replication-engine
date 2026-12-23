@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
+default-run = "engine"
 description = "Core optimization engine: index-replication basket optimization, tracking-error computation, and rebalance simulation under transaction-cost constraints."
 
 [lib]
@@ -15,9 +16,23 @@ path = "src/lib.rs"
 name = "engine"
 path = "src/main.rs"
 
+# Regenerates the committed synthetic return history (`data/returns.csv`).
+[[bin]]
+name = "gen-returns"
+path = "src/bin/gen_returns.rs"
+
 [dependencies]
-# TODO: add once optimization logic lands — see PROJECT.md and docs/SPECS.md (forthcoming).
-# good_lp = { version = "1", features = ["highs"] }
+good_lp.workspace = true
+serde.workspace = true
+schemars = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[features]
+# Derives `schemars::JsonSchema` on the tool input and output types (used by mcp-server).
+schema = ["dep:schemars"]
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

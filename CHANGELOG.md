@@ -17,6 +17,24 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   my-starter-kit v0.3.
 - Tooling from my-starter-kit v0.5: OpenSSF Scorecard, dependency review, zizmor, the `main`
   ruleset as a file, a shared `.agents/skills` folder, `.gitattributes` and `make check`.
+- Engine v0 data model (`engine/src/model.rs`): shared types, constraint and basket validation,
+  and one `ToolError` shape for every tool.
+- v0 dataset: 30-ticker universe, illustrative `us_large_cap_30` index and a reproducible
+  synthetic return history, loaded by `engine::Dataset`.
+- `compute_tracking_error`: annualized tracking error and volatilities in bps, with active
+  weight by sector.
+- `optimize_basket`: L1 tracking proxy with an optional flat trading cost, solved as an LP with
+  `good_lp` + HiGHS, with infeasibility reasons naming the binding constraint.
+- `simulate_rebalance`: trade list, turnover and flat-rate cost between two baskets.
+- `optimize_basket` cardinality: `max_positions` solved as a MIP, the LP path unchanged without it.
+- `optimize_basket` tie-break: capped weight is spread evenly instead of piling on one name,
+  with the same L1 value and a lower tracking error.
+- MCP server: `optimize_basket`, `compute_tracking_error` and `simulate_rebalance` over stdio
+  (`rmcp`), with structured results and structured tool errors.
+- HTTP API (`mcp-server http`, `make run-api`): the same three operations as `POST` routes on
+  `127.0.0.1`, for the dashboard.
+- `docs/mcp-usage.md`: calling the tools from MCP Inspector and Claude Desktop (WSL), with one
+  real example call per tool.
 
 ### Changed
 

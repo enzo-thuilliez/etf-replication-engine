@@ -15,7 +15,8 @@ same expectations. See [PROJECT.md](PROJECT.md) for the domain background behind
 > assume any of the business logic described in PROJECT.md or AGENTS.md already exists in code —
 > check before referencing a function, tool, or type as if it's real.
 >
-> Contract only: no tool below is implemented yet.
+> The three tools below are implemented in `engine` and served over MCP (stdio) by
+> `mcp-server`; the agent (`src/agent/`) is not built yet.
 
 **Language:** everything in this repository is written in English — docs, code, comments,
 docstrings, commit messages, tool descriptions, and error messages. This holds even when the
