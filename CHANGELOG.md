@@ -33,6 +33,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`rmcp`), with structured results and structured tool errors.
 - HTTP API (`mcp-server http`, `make run-api`): the same three operations as `POST` routes on
   `127.0.0.1`, for the dashboard.
+- `docs/mcp-usage.md`: calling the tools from MCP Inspector and Claude Desktop (WSL), with one
+  real example call per tool.
 
 ### Changed
 
