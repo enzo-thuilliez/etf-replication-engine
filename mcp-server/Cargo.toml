@@ -22,6 +22,11 @@ schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
+ts-rs = { workspace = true, optional = true }
+
+[features]
+# Derives `ts_rs::TS` on the HTTP-only types (`RequestError`); see the engine's `ts` feature.
+ts = ["dep:ts-rs", "engine/ts"]
 
 [dev-dependencies]
 http-body-util.workspace = true

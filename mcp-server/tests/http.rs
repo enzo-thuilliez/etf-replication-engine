@@ -13,12 +13,8 @@ use mcp_server::http::router;
 use serde_json::{json, Value};
 use tower::ServiceExt;
 
-async fn post(path: &str, body: &Value) -> (StatusCode, Value) {
+async fn send(request: Request<Body>) -> (StatusCode, Value) {
     let app = router(Arc::new(Dataset::builtin().expect("builtin dataset")));
-    let request = Request::post(path)
-        .header(header::CONTENT_TYPE, "application/json")
-        .body(Body::from(body.to_string()))
-        .expect("request");
     let response = app.oneshot(request).await.expect("response");
     let status = response.status();
     let bytes = response
@@ -29,6 +25,18 @@ async fn post(path: &str, body: &Value) -> (StatusCode, Value) {
         .to_bytes();
     let json = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     (status, json)
+}
+
+async fn post(path: &str, body: &Value) -> (StatusCode, Value) {
+    let request = Request::post(path)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))
+        .expect("request");
+    send(request).await
+}
+
+async fn get(path: &str) -> (StatusCode, Value) {
+    send(Request::get(path).body(Body::empty()).expect("request")).await
 }
 
 #[tokio::test]
@@ -117,11 +125,67 @@ async fn engine_errors_are_422_with_the_tool_error() {
 }
 
 #[tokio::test]
-async fn malformed_requests_are_rejected_by_axum() {
-    let (status, _) = post(
+async fn malformed_requests_are_rejected_with_a_json_request_error() {
+    let (status, body) = post(
         "/compute_tracking_error",
         &json!({"index_id": "us_large_cap_30"}),
     )
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(body["kind"], json!("invalid_request"));
+    assert!(body["reason"]
+        .as_str()
+        .expect("reason")
+        .contains("missing field `basket`"));
+
+    let request = Request::post("/optimize_basket")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from("{not json"))
+        .expect("request");
+    let (status, body) = send(request).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["kind"], json!("invalid_request"));
+
+    let request = Request::post("/simulate_rebalance")
+        .body(Body::from("{}"))
+        .expect("request");
+    let (status, body) = send(request).await;
+    assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    assert_eq!(body["kind"], json!("invalid_request"));
+}
+
+#[tokio::test]
+async fn index_route_returns_the_weighted_constituents() {
+    let (status, body) = get("/indices/us_large_cap_30").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["id"], json!("us_large_cap_30"));
+    let constituents = body["constituents"].as_array().expect("constituents");
+    assert_eq!(constituents.len(), 30);
+    assert_eq!(constituents[0], json!({"ticker": "AAPL", "weight": 0.12}));
+    let total: f64 = constituents
+        .iter()
+        .map(|c| c["weight"].as_f64().expect("weight"))
+        .sum();
+    assert!((total - 1.0).abs() < 1e-9, "{total}");
+}
+
+#[tokio::test]
+async fn unknown_index_is_422_with_the_tool_error() {
+    let (status, body) = get("/indices/sp500").await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(body, json!({"kind": "unknown_index", "index_id": "sp500"}));
+}
+
+#[tokio::test]
+async fn securities_route_returns_the_universe() {
+    let (status, body) = get("/securities").await;
+    assert_eq!(status, StatusCode::OK);
+    let securities = body.as_array().expect("securities");
+    assert_eq!(securities.len(), 30);
+    let msft = securities
+        .iter()
+        .find(|s| s["ticker"] == json!("MSFT"))
+        .expect("MSFT");
+    assert_eq!(msft["sector"], json!("Information Technology"));
+    assert!(msft["name"].is_string());
 }

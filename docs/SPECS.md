@@ -186,6 +186,22 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 | `total_cost_bps` | `number` | `transaction_cost_bps × turnover`. |
 | `turnover` | `number` | `Σ \|target_weight − current_weight\| / 2`, in `[0, 1]`. |
 
+### HTTP API (for the dashboard)
+
+`mcp-server http` serves the same three operations on `127.0.0.1` (`POST /optimize_basket`,
+`POST /compute_tracking_error`, `POST /simulate_rebalance`, with the request and result JSON
+above), plus two read-only routes over the static dataset. They are HTTP only: the agent has no
+use for them, since the tools already take an `index_id`.
+
+| Route | Result |
+|---|---|
+| `GET /indices/{id}` | The `Index` (id, name, weighted constituents). An unknown id is a `422` with the `unknown_index` `ToolError`. |
+| `GET /securities` | The universe as `Security[]` (ticker, name, sector), to join with the constituents by ticker. |
+
+Errors are JSON with a `kind`: a `ToolError` for an input the engine rejects (`422`, or `500` for
+`solver_error`), or a `RequestError` (`{"kind": "invalid_request", "reason": ...}`) with axum's
+status (`400`, `415`, `422`) for a body that is not JSON of the route's request type.
+
 ## 3. Functional scope of v0
 
 - **Universe:** a fixed, static set of **30 real, well-known large-cap US equities** across

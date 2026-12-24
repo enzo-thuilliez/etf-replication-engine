@@ -23,6 +23,7 @@ lint: ## Lint everything (Rust, Python, web)
 
 gen-types: ## Regenerate web/src/types from the engine's Rust structs (ts-rs)
 	cargo test -p engine --features ts
+	cargo test -p mcp-server --features ts
 
 fmt: ## Auto-format everything
 	cargo fmt --all
