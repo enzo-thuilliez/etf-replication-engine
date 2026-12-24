@@ -43,6 +43,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `kind` for every error.
 - Dashboard API client: typed calls through the Vite dev proxy (`/api`), with tool, request and
   "API unavailable" errors told apart.
+- Agent package: LangChain, Azure OpenAI and MCP dependencies, with its configuration read from
+  environment variables only.
 
 ### Changed
 
