@@ -52,6 +52,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Offline agent scenario tests: chaining, infeasible constraints and unknown tickers run
   against the real engine with a fake model.
 - `make run-agent`: a terminal chat with the agent that shows each tool call as it happens.
+- Agent usage guide (`docs/agent.md`), and AGENTS.md and the README status updated for Phase 3.
 
 ### Changed
 
