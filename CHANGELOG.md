@@ -49,6 +49,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dashboard optimize workflow: constraints form, `optimize_basket` proposal with its composition
   and tracking error, and the trades and cost of `simulate_rebalance` from a current basket.
 - Dashboard agent chat panel: a collapsible, disabled shell beside the workflow, wired in Phase 3.
+- `GET /indices/{id}` returns `history_days`, and the dashboard's lookback input uses it as its
+  upper bound.
 
 ### Changed
 
