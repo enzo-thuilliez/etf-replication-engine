@@ -17,6 +17,7 @@ pub const WEIGHT_SUM_TOLERANCE: f64 = 1e-6;
 /// A single tradable security in the v0 universe.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct Security {
     /// Exchange ticker, e.g. `AAPL`.
@@ -30,6 +31,7 @@ pub struct Security {
 /// One constituent of a benchmark index, with its index weight.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct IndexConstituent {
     /// Ticker of the constituent; must exist in the universe.
@@ -43,6 +45,7 @@ pub struct IndexConstituent {
 /// v0 ships exactly one static index, `us_large_cap_30` (docs/SPECS.md §3).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct Index {
     /// Stable identifier used by the tools, e.g. `us_large_cap_30`.
@@ -56,6 +59,7 @@ pub struct Index {
 /// One position in a basket.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct BasketPosition {
     /// Ticker of the held security.
@@ -70,6 +74,7 @@ pub struct BasketPosition {
 /// (sampling) replication, see PROJECT.md §1.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct Basket {
     /// The positions, at most one per ticker.
@@ -118,6 +123,7 @@ impl Basket {
 /// Every field is optional on the wire; a missing field takes its [`Default`] value.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(default, deny_unknown_fields)]
 pub struct Constraints {
     /// Per-position lower bound, in `[0, 1]`. Applies to any security included in the basket
@@ -127,6 +133,7 @@ pub struct Constraints {
     pub max_weight: f64,
     /// Maximum number of non-zero positions. `None` means unconstrained. Setting it turns the
     /// solve from an LP into a MIP (docs/SPECS.md §4).
+    #[cfg_attr(feature = "ts", ts(as = "Option<u32>"))]
     pub max_positions: Option<usize>,
     /// Flat transaction cost per unit of notional traded, in basis points.
     pub transaction_cost_bps: f64,
@@ -185,6 +192,7 @@ impl Constraints {
 /// A single trade in a `simulate_rebalance` result.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct Trade {
     /// Ticker traded.
@@ -198,6 +206,7 @@ pub struct Trade {
 /// Direction of a [`Trade`]. Serialized as `"buy"` / `"sell"`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum TradeDirection {
     /// Increase the position.
@@ -212,6 +221,7 @@ pub enum TradeDirection {
 /// Serialized with a `kind` tag, e.g. `{"kind": "infeasible", "reason": "..."}`.
 #[derive(Debug, Clone, PartialEq, Eq, Error, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ToolError {
     /// The constraint set has no feasible solution; `reason` names the binding constraint(s).

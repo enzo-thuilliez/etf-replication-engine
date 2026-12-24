@@ -37,6 +37,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   real example call per tool.
 - Web toolchain on React 19, Vite 8, TypeScript 7 and ESLint 10, with Vitest and Testing Library
   run in CI.
+- TypeScript types generated from the engine structs with `ts-rs` into `web/src/types`
+  (`make gen-types`), checked in CI.
+- HTTP API: read-only `GET /indices/{id}` and `GET /securities` routes, and JSON bodies with a
+  `kind` for every error.
+- Dashboard API client: typed calls through the Vite dev proxy (`/api`), with tool, request and
+  "API unavailable" errors told apart.
 
 ### Changed
 

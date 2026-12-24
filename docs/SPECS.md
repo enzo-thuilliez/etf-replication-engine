@@ -17,10 +17,15 @@ It complements, but does not replace:
 
 ## 1. Data model
 
-These types are the shared vocabulary between `engine`, `mcp-server`, and (once generated via
-`ts-rs`/`typeshare` in Phase 2) `web/`. Suggested location: `engine/src/model.rs`; not mandated,
-but tool inputs/outputs in §2 are built directly out of these types, so keeping them in one place
-in `engine` (rather than duplicated in `mcp-server`) matters more than the exact file name.
+These types are the shared vocabulary between `engine`, `mcp-server` and `web/`. They live in
+`engine/src/model.rs`, and the tool inputs/outputs in §2 are built directly out of them, so they
+are never duplicated in `mcp-server` or `web/`.
+
+**TypeScript types** for `web/` are generated from the Rust structs with `ts-rs` (engine feature
+`ts`) into `web/src/types/`, one file per type. Regenerate with `make gen-types` (that is,
+`cargo test -p engine --features ts`) and commit the result; CI fails if the committed files
+differ from the Rust structs. The serde attributes carry over: `ToolError` is a union tagged by
+`kind`, `Option` fields are `T | null` in results and optional keys (`field?: T`) in requests.
 
 ```rust
 /// A single tradable security in the v0 universe.
@@ -181,6 +186,22 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 | `total_cost_bps` | `number` | `transaction_cost_bps × turnover`. |
 | `turnover` | `number` | `Σ \|target_weight − current_weight\| / 2`, in `[0, 1]`. |
 
+### HTTP API (for the dashboard)
+
+`mcp-server http` serves the same three operations on `127.0.0.1` (`POST /optimize_basket`,
+`POST /compute_tracking_error`, `POST /simulate_rebalance`, with the request and result JSON
+above), plus two read-only routes over the static dataset. They are HTTP only: the agent has no
+use for them, since the tools already take an `index_id`.
+
+| Route | Result |
+|---|---|
+| `GET /indices/{id}` | The `Index` (id, name, weighted constituents). An unknown id is a `422` with the `unknown_index` `ToolError`. |
+| `GET /securities` | The universe as `Security[]` (ticker, name, sector), to join with the constituents by ticker. |
+
+Errors are JSON with a `kind`: a `ToolError` for an input the engine rejects (`422`, or `500` for
+`solver_error`), or a `RequestError` (`{"kind": "invalid_request", "reason": ...}`) with axum's
+status (`400`, `415`, `422`) for a body that is not JSON of the route's request type.
+
 ## 3. Functional scope of v0
 
 - **Universe:** a fixed, static set of **30 real, well-known large-cap US equities** across
@@ -256,8 +277,6 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
   described in PROJECT.md, not modeled in v0's solver — see §4).
 - Multiple simultaneous indices/benchmarks.
 - Periodic/automatic index reconstitution, dividends, corporate actions.
-- Automatic Rust↔TS type generation (`ts-rs`/`typeshare` wiring) — arrives with the frontend
-  (Phase 2); v0's types exist only in Rust.
 - The web dashboard, the LangChain agent, and the evaluation harness — separate phases (see
   [milestones](https://github.com/enzo-thuilliez/etf-replication-engine/milestones)).
 - Docker/Compose deployment, load/perf testing.
