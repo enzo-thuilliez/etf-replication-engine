@@ -19,8 +19,9 @@ engine finds the basket that tracks the index as closely as possible for the lea
 and an agent lets you ask for it in plain language: *"rebalance against the new weights, keep
 turnover under 5%, what does it cost me in tracking error?"*
 
-> **Status:** scaffolding. Workspace, CI and specs are in place; the optimizer, MCP tools and
-> agent are not built yet. See the [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).
+> **Status:** the optimizer, the MCP tools and the HTTP API work. The agent runs as a terminal
+> chat ([docs/agent.md](docs/agent.md)); the dashboard and the evaluation are in progress. See the
+> [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).
 
 ## What it does
 
