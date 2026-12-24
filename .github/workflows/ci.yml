@@ -36,6 +36,7 @@ jobs:
       - name: TypeScript types match the Rust structs
         run: |
           cargo test -p engine --features ts
+          cargo test -p mcp-server --features ts
           if [ -n "$(git status --porcelain -- web/src/types)" ]; then
             git status --porcelain -- web/src/types
             echo "::error::web/src/types is out of date: run 'make gen-types' and commit the result"
