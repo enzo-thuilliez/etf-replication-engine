@@ -53,6 +53,13 @@ starts `mcp-server`, plays each scenario through the Azure OpenAI model, prints 
 table and writes `report.json` and `report.md` to `eval/reports/<label>/`. Without the Azure
 variables it stops before running anything and names the missing ones.
 
+## Running from GitHub
+
+The **Eval** workflow (Actions tab, *Run workflow*) runs the same command on GitHub, on demand
+only. It needs four repository secrets: `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`,
+`AZURE_OPENAI_DEPLOYMENT` and `AZURE_OPENAI_API_VERSION`. The report is attached to the run as an
+artifact, and its table is shown in the run summary.
+
 ## Still to come
 
 - **A first baseline report,** run with a real key and committed under `eval/reports/`.
