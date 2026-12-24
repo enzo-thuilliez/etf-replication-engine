@@ -49,6 +49,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   errors returned to the model as data.
 - Agent: a LangChain tool-calling agent on Azure OpenAI whose instructions encode the AGENTS.md
   behavior contract.
+- Offline agent scenario tests: chaining, infeasible constraints and unknown tickers run
+  against the real engine with a fake model.
 
 ### Changed
 
