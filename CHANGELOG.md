@@ -54,6 +54,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `make run-agent`: a terminal chat with the agent that shows each tool call as it happens.
 - Golden eval scenarios (19 cases from the AGENTS.md contract), replayed against the real engine
   in tests.
+- Deterministic eval harness: tool correctness, argument match, grounded numbers, surfaced errors
+  and clarifying questions, with JSON and Markdown reports.
 
 ### Changed
 
