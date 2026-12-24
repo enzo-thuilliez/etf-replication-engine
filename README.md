@@ -55,7 +55,7 @@ flowchart LR
    the dashboard. Both paths call the same functions.
 3. The agent (LangChain + Azure OpenAI) and the dashboard are thin clients on top.
 
-More in [docs/architecture.md](docs/architecture.md) and [docs/SPECS.md](docs/SPECS.md).
+More in [docs/architecture.md](docs/architecture.md), [docs/SPECS.md](docs/SPECS.md) and, to call the tools from MCP Inspector or Claude Desktop, [docs/mcp-usage.md](docs/mcp-usage.md).
 
 ## Stack
 
@@ -75,7 +75,8 @@ Requires Rust stable, Node 22 with pnpm, and Python 3.11+ with `uv`.
 make build      # cargo build --workspace
 make test       # Rust + Python tests
 make lint       # clippy (pedantic), rustfmt, ruff, eslint
-make run-mcp    # MCP server + HTTP API
+make run-mcp    # MCP server over stdio
+make run-api    # HTTP API on 127.0.0.1:8080
 make run-web    # dashboard dev server
 make run-agent  # agent
 ```

@@ -102,8 +102,22 @@ pub enum ToolError {
     UnknownTicker { ticker: String },
     UnknownIndex { index_id: String },
     InvalidConstraints { reason: String },
+    /// A basket is malformed: a weight outside [0, 1], a duplicate ticker, or weights that do
+    /// not sum to 1.0 (within 1e-6).
+    InvalidBasket { reason: String },
+    /// The solver failed for a reason other than infeasibility (numerical or internal error).
+    SolverError { reason: String },
 }
 ```
+
+On the wire, a `ToolError` carries a `kind` tag in `snake_case`, e.g.
+`{"kind": "infeasible", "reason": "..."}` or `{"kind": "unknown_ticker", "ticker": "ZZZZ"}`.
+
+**Validation, before any computation.** `Constraints` must satisfy `0 ≤ min_weight ≤ max_weight ≤ 1`,
+`transaction_cost_bps ≥ 0`, all finite, and `max_positions ≥ 1` when set, else
+`InvalidConstraints`. Every `Basket` passed to a tool must be fully invested and long-only (each
+weight in `[0, 1]`, one position per ticker, weights summing to `1.0` within `1e-6`), else
+`InvalidBasket`. Unknown fields in a request are rejected rather than silently ignored.
 
 This directly implements AGENTS.md's principle #3 ("tools fail loudly and specifically") — an
 `Infeasible` error must always carry a human-readable `reason`, never just a boolean failure.
@@ -138,13 +152,13 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 |---|---|---|---|
 | `index_id` | `string` | yes | |
 | `basket` | `Basket` | yes | |
-| `lookback_days` | `integer` | no | Defaults to the full synthetic history available (v0: 252 trading days, see §3). |
+| `lookback_days` | `integer` | no | Defaults to the full synthetic history available (v0: 252 trading days, see §3). Must be between 2 and the history length, else `InvalidConstraints`. The window is the most recent `lookback_days` days. |
 
 **Output**
 
 | Field | Type | Notes |
 |---|---|---|
-| `tracking_error_bps` | `number` | Annualized stdev of (basket return − index return) over the lookback window. |
+| `tracking_error_bps` | `number` | Annualized stdev of (basket return − index return) over the lookback window: sample stdev (n − 1) of daily returns at fixed weights, × √252. |
 | `basket_volatility_bps` | `number` | Annualized stdev of the basket's own return. |
 | `index_volatility_bps` | `number` | Annualized stdev of the index's own return. |
 | `active_weight_by_sector` | `Record<string, number>` | `basket sector weight − index sector weight`, per sector — the decomposition AGENTS.md asks for so the agent can explain *why* TE is what it is, not just report a number. |
@@ -163,7 +177,7 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 
 | Field | Type | Notes |
 |---|---|---|
-| `trades` | `Trade[]` | One entry per ticker whose weight changes between `current_basket` and `target_basket`. |
+| `trades` | `Trade[]` | One entry per ticker whose weight changes by more than `1e-9` (solver noise) between `current_basket` and `target_basket`, sorted by ticker. A ticker in only one basket counts as weight 0 in the other. |
 | `total_cost_bps` | `number` | `transaction_cost_bps × turnover`. |
 | `turnover` | `number` | `Σ \|target_weight − current_weight\| / 2`, in `[0, 1]`. |
 
@@ -197,8 +211,15 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
 
 - **The solver minimizes an L1 proxy, not the real (co)variance-based tracking error.**
   `optimize_basket` solves a **linear program**: minimize `Σ |basket_weight_i − index_weight_i|`
-  (plus, if `current_basket` is given, `transaction_cost_bps × Σ |basket_weight_i −
-  current_weight_i|`), subject to `min_weight`/`max_weight`/full-investment. This keeps v0
+  (plus, if `current_basket` is given, `(transaction_cost_bps / 10 000) × Σ |basket_weight_i −
+  current_weight_i|`, the rate converted from bps to a fraction so both terms are weight
+  distances), subject to `min_weight`/`max_weight`/full-investment. Without `max_positions`,
+  `min_weight` applies to every security of the universe (an LP cannot express "0 or at least
+  `min_weight`"). The L1 objective is degenerate when bounds bind: weight capped away from one
+  name can be spread over the others in many ways at the same L1 cost. A small tie-break term,
+  `0.001 · Σ d_i²` with `d_i = |basket_weight_i − index_weight_i|` approximated by a convex
+  piecewise-linear function, picks among those the basket with the most even deviations without
+  changing the L1 value (DECISIONS.md, ADR 0001). This keeps v0
   solvable with `good_lp` + HiGHS as a pure LP. The *real* tracking-error metric — variance of
   the basket-vs-index return difference — is only computed for **reporting**, via
   `compute_tracking_error`, directly from the synthetic return series; it does not feed back into
@@ -207,7 +228,11 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
 - **Cardinality makes the problem a MIP, not an LP, when set.** `max_positions` is implemented
   with a binary indicator variable per candidate security (HiGHS supports MIP); when
   `max_positions` is `None`, the solve stays a pure LP. This is called out because it's a real
-  complexity jump, not a free constraint to add.
+  complexity jump, not a free constraint to add. With the binaries, `min_weight` binds only held
+  securities (`min_weight · z_i ≤ w_i ≤ max_weight · z_i`, `Σ z_i ≤ max_positions`), and the
+  MIP is solved to a zero optimality gap so its answer is deterministic. `max_positions ×
+  max_weight < 1` (with fewer positions than securities) is reported as infeasible before
+  solving.
 - **Transaction cost is a single flat rate**, not a per-security bid-ask spread, market-impact
   curve, or tax. `transaction_cost_bps` applies uniformly to every unit of weight traded.
 - **No turnover budget or sector-neutrality constraint in the solver.** Both are described as
