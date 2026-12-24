@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api as defaultClient, describeError, type ApiClient, type ApiError } from "./api/client";
+import { ChatPanel } from "./components/ChatPanel";
 import { OptimizeWorkflow } from "./components/OptimizeWorkflow";
 import type { Index } from "./types/Index";
 import type { Security } from "./types/Security";
@@ -12,7 +13,6 @@ type Dataset =
   | { status: "ready"; index: Index; securities: Security[] }
   | { status: "failed"; error: ApiError };
 
-// TODO(#51): add the agent chat panel next to the workflow.
 export default function App({ client = defaultClient }: { client?: ApiClient }) {
   const [dataset, setDataset] = useState<Dataset>({ status: "loading" });
 
@@ -34,13 +34,16 @@ export default function App({ client = defaultClient }: { client?: ApiClient }) 
   }, [client]);
 
   return (
-    <main>
-      <h1>ETF Replication Engine</h1>
-      {dataset.status === "loading" && <p>Loading the index…</p>}
-      {dataset.status === "failed" && <p role="alert">{describeError(dataset.error)}</p>}
-      {dataset.status === "ready" && (
-        <OptimizeWorkflow index={dataset.index} securities={dataset.securities} client={client} />
-      )}
-    </main>
+    <div className="layout">
+      <main>
+        <h1>ETF Replication Engine</h1>
+        {dataset.status === "loading" && <p>Loading the index…</p>}
+        {dataset.status === "failed" && <p role="alert">{describeError(dataset.error)}</p>}
+        {dataset.status === "ready" && (
+          <OptimizeWorkflow index={dataset.index} securities={dataset.securities} client={client} />
+        )}
+      </main>
+      <ChatPanel />
+    </div>
   );
 }
