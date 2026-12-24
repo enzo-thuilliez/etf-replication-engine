@@ -10,9 +10,10 @@ check: lint test ## Everything CI checks: run before every PR
 build: ## Build the Rust workspace
 	cargo build --workspace
 
-test: ## Run all tests (Rust workspace + Python)
+test: ## Run all tests (Rust workspace, Python, web)
 	cargo test --workspace
 	uv run pytest
+	cd web && pnpm test
 
 lint: ## Lint everything (Rust, Python, web)
 	cargo clippy --workspace --all-targets -- -D warnings
