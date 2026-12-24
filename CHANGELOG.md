@@ -35,6 +35,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `127.0.0.1`, for the dashboard.
 - `docs/mcp-usage.md`: calling the tools from MCP Inspector and Claude Desktop (WSL), with one
   real example call per tool.
+- Web toolchain on React 19, Vite 8, TypeScript 7 and ESLint 10, with Vitest and Testing Library
+  run in CI.
 
 ### Changed
 

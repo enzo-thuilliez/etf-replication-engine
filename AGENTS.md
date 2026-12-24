@@ -134,7 +134,7 @@ Humans: the same rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - **GitHub**: use `gh api` (REST) for issues and PRs.
 - **Before pushing**: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --
   -D warnings`, `cargo test --workspace`, `cargo deny check`, plus `uv run ruff check . && uv run pytest` if Python
-  changed and `pnpm -C web run lint && pnpm -C web run build` if `web/` changed.
+  changed and `pnpm -C web run lint && pnpm -C web run build && pnpm -C web test` if `web/` changed.
 - **Decisions and contracts**: a decision with trade-offs gets an ADR in
   [DECISIONS.md](DECISIONS.md). A contract change updates AGENTS.md and/or docs/SPECS.md in the
   same PR.

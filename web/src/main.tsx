@@ -1,11 +1,15 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 import App from "./App";
 
-// TODO: wire up the dashboard (basket composition, tracking-error chart, rebalance cost panel)
-// and the agent chat panel once mcp-server's axum API exists.
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
+// TODO(#47-#51): wire up the dashboard (basket composition, tracking-error panel, optimize and
+// rebalance workflow) and the chat panel shell.
+const root = document.getElementById("root");
+if (root === null) {
+  throw new Error("index.html has no #root element");
+}
+createRoot(root).render(
+  <StrictMode>
     <App />
-  </React.StrictMode>,
+  </StrictMode>,
 );
