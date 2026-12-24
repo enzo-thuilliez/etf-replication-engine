@@ -24,6 +24,7 @@ pub const BPS_PER_UNIT: f64 = 10_000.0;
 /// Input of `compute_tracking_error`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export, optional_fields))]
 #[serde(deny_unknown_fields)]
 pub struct TrackingErrorRequest {
     /// Benchmark index id (v0: `us_large_cap_30`).
@@ -33,12 +34,14 @@ pub struct TrackingErrorRequest {
     /// Number of most recent trading days to use, at least 2. Defaults to the full history
     /// (v0: 252).
     #[serde(default)]
+    #[cfg_attr(feature = "ts", ts(as = "Option<u32>"))]
     pub lookback_days: Option<usize>,
 }
 
 /// Output of `compute_tracking_error`. Figures are annualized, in basis points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct TrackingErrorReport {
     /// Annualized standard deviation of (basket return − index return).

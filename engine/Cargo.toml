@@ -25,11 +25,15 @@ path = "src/bin/gen_returns.rs"
 good_lp.workspace = true
 serde.workspace = true
 schemars = { workspace = true, optional = true }
+ts-rs = { workspace = true, optional = true }
 thiserror.workspace = true
 
 [features]
 # Derives `schemars::JsonSchema` on the tool input and output types (used by mcp-server).
 schema = ["dep:schemars"]
+# Derives `ts_rs::TS` on the same types; `cargo test -p engine --features ts` writes them to
+# web/src/types (see .cargo/config.toml).
+ts = ["dep:ts-rs"]
 
 [dev-dependencies]
 serde_json.workspace = true
