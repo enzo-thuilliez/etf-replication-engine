@@ -17,10 +17,15 @@ It complements, but does not replace:
 
 ## 1. Data model
 
-These types are the shared vocabulary between `engine`, `mcp-server`, and (once generated via
-`ts-rs`/`typeshare` in Phase 2) `web/`. Suggested location: `engine/src/model.rs`; not mandated,
-but tool inputs/outputs in §2 are built directly out of these types, so keeping them in one place
-in `engine` (rather than duplicated in `mcp-server`) matters more than the exact file name.
+These types are the shared vocabulary between `engine`, `mcp-server` and `web/`. They live in
+`engine/src/model.rs`, and the tool inputs/outputs in §2 are built directly out of them, so they
+are never duplicated in `mcp-server` or `web/`.
+
+**TypeScript types** for `web/` are generated from the Rust structs with `ts-rs` (engine feature
+`ts`) into `web/src/types/`, one file per type. Regenerate with `make gen-types` (that is,
+`cargo test -p engine --features ts`) and commit the result; CI fails if the committed files
+differ from the Rust structs. The serde attributes carry over: `ToolError` is a union tagged by
+`kind`, `Option` fields are `T | null` in results and optional keys (`field?: T`) in requests.
 
 ```rust
 /// A single tradable security in the v0 universe.
@@ -256,8 +261,6 @@ days (see the Phase 1 milestone), not a claim that this is how a real replicatio
   described in PROJECT.md, not modeled in v0's solver — see §4).
 - Multiple simultaneous indices/benchmarks.
 - Periodic/automatic index reconstitution, dividends, corporate actions.
-- Automatic Rust↔TS type generation (`ts-rs`/`typeshare` wiring) — arrives with the frontend
-  (Phase 2); v0's types exist only in Rust.
 - The web dashboard, the LangChain agent, and the evaluation harness — separate phases (see
   [milestones](https://github.com/enzo-thuilliez/etf-replication-engine/milestones)).
 - Docker/Compose deployment, load/perf testing.

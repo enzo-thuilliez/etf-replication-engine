@@ -17,6 +17,8 @@ thiserror = "2"
 good_lp = { version = "1.16", default-features = false, features = ["highs"] }
 # JSON Schema of the tool inputs and outputs (same major version as rmcp's).
 schemars = "1"
+# TypeScript bindings for web/ (engine feature `ts`).
+ts-rs = "12"
 # MCP server: tool macros and the stdio transport.
 rmcp = { version = "3.16", default-features = false, features = ["server", "macros", "transport-io"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "net"] }
