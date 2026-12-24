@@ -42,5 +42,5 @@ run-api: ## Run the HTTP API on 127.0.0.1:8080 (same engine functions as the MCP
 run-web: ## Run the web dashboard (Vite dev server)
 	cd web && pnpm run dev
 
-run-agent: ## Run the LangChain agent
+run-agent: ## Chat with the agent in the terminal (needs the Azure OpenAI variables)
 	uv run python -m agent
