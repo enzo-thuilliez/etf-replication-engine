@@ -41,6 +41,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`make gen-types`), checked in CI.
 - HTTP API: read-only `GET /indices/{id}` and `GET /securities` routes, and JSON bodies with a
   `kind` for every error.
+- Dashboard API client: typed calls through the Vite dev proxy (`/api`), with tool, request and
+  "API unavailable" errors told apart.
 
 ### Changed
 
