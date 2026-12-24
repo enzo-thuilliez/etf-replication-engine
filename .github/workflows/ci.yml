@@ -33,6 +33,14 @@ jobs:
       - run: cargo clippy --workspace --all-targets
       - run: cargo build --workspace
       - run: cargo test --workspace
+      - name: TypeScript types match the Rust structs
+        run: |
+          cargo test -p engine --features ts
+          if [ -n "$(git status --porcelain -- web/src/types)" ]; then
+            git status --porcelain -- web/src/types
+            echo "::error::web/src/types is out of date: run 'make gen-types' and commit the result"
+            exit 1
+          fi
       - name: Docs
         run: cargo doc --no-deps
         env:

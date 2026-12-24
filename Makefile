@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check build test lint fmt run-engine run-mcp run-api run-web run-agent
+.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -20,6 +20,9 @@ lint: ## Lint everything (Rust, Python, web)
 	cargo fmt --all -- --check
 	uv run ruff check .
 	cd web && pnpm run lint
+
+gen-types: ## Regenerate web/src/types from the engine's Rust structs (ts-rs)
+	cargo test -p engine --features ts
 
 fmt: ## Auto-format everything
 	cargo fmt --all
