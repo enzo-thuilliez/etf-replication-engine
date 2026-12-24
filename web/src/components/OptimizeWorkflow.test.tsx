@@ -88,6 +88,7 @@ describe("OptimizeWorkflow", () => {
     });
 
     expect(screen.getByRole("heading", { name: "Basket vs Test Index" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Lookback (trading days)")).toHaveAttribute("max", "252");
     expect(await screen.findByText("1900.0 bps")).toBeInTheDocument();
     const rebalanceSection = screen.getByRole("region", {
       name: "Rebalance from the current basket",
