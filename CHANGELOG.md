@@ -47,6 +47,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   environment variables only.
 - Agent MCP client: the three engine tools loaded from `mcp-server` over stdio, with engine
   errors returned to the model as data.
+- Agent: a LangChain tool-calling agent on Azure OpenAI whose instructions encode the AGENTS.md
+  behavior contract.
 
 ### Changed
 
