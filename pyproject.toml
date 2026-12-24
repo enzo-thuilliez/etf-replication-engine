@@ -5,10 +5,11 @@ description = "LangChain + Azure OpenAI agent that consumes the Rust MCP server 
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    # TODO: pin agent dependencies once the MCP tool contract (AGENTS.md) is implemented.
-    # "langchain",
-    # "langchain-openai",
-    # "mcp",
+    "langchain>=1",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-openai>=1",
+    "mcp>=1.30.0",
+    "python-dotenv>=1",
 ]
 
 [project.optional-dependencies]
