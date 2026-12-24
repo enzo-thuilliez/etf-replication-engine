@@ -1,9 +1,9 @@
 import asyncio
-import json
 
 import pytest
 
 from agent.tools import ENGINE_TOOLS, connections, engine_tools
+from fakes import tool_json
 
 
 def test_connection_starts_the_server_over_stdio():
@@ -12,14 +12,6 @@ def test_connection_starts_the_server_over_stdio():
     }
     with pytest.raises(ValueError):
         connections([])
-
-
-def _structured(content):
-    """The tool result's JSON, whether it comes as a string or as content blocks."""
-    if isinstance(content, str):
-        return json.loads(content)
-    texts = [block["text"] for block in content if block.get("type") == "text"]
-    return json.loads(texts[0])
 
 
 def test_loads_the_three_engine_tools_with_their_schemas(mcp_server_command):
@@ -46,7 +38,7 @@ def test_calls_the_real_engine(mcp_server_command):
                 }
             )
 
-    report = _structured(asyncio.run(run()))
+    report = tool_json(asyncio.run(run()))
     assert report["tracking_error_bps"] > 0
     assert "Information Technology" in report["active_weight_by_sector"]
 
@@ -69,4 +61,4 @@ def test_an_engine_error_comes_back_as_data(mcp_server_command):
 
     message = asyncio.run(run())
     assert message.status == "error"
-    assert _structured(message.content) == {"kind": "unknown_index", "index_id": "sp500"}
+    assert tool_json(message.content) == {"kind": "unknown_index", "index_id": "sp500"}
