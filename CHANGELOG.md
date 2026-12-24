@@ -44,3 +44,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - README architecture diagram linked to the code with `%% node: path` comments.
 - Roadmap: one GitHub milestone per phase (deliverables in its description) instead of
   `ROADMAP.md`.
+
+### Security
+
+- Web lockfile: `cross-spawn` 7.1.2 (Windows command injection advisories, dev dependency of
+  ESLint).
