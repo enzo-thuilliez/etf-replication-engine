@@ -62,3 +62,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - README architecture diagram linked to the code with `%% node: path` comments.
 - Roadmap: one GitHub milestone per phase (deliverables in its description) instead of
   `ROADMAP.md`.
+
+### Fixed
+
+- Dashboard: the lookback placeholder, "Full history (252 days)", is no longer cut off.
