@@ -25,7 +25,7 @@ tokio.workspace = true
 ts-rs = { workspace = true, optional = true }
 
 [features]
-# Derives `ts_rs::TS` on the HTTP-only types (`RequestError`); see the engine's `ts` feature.
+# Derives `ts_rs::TS` on the HTTP-only types (`RequestError`, `IndexResponse`); see the engine's `ts` feature.
 ts = ["dep:ts-rs", "engine/ts"]
 
 [dev-dependencies]

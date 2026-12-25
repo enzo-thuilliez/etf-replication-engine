@@ -159,6 +159,7 @@ async fn index_route_returns_the_weighted_constituents() {
     let (status, body) = get("/indices/us_large_cap_30").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["id"], json!("us_large_cap_30"));
+    assert_eq!(body["history_days"], json!(252));
     let constituents = body["constituents"].as_array().expect("constituents");
     assert_eq!(constituents.len(), 30);
     assert_eq!(constituents[0], json!({"ticker": "AAPL", "weight": 0.12}));
