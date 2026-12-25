@@ -54,6 +54,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `GET /indices/{id}` returns `history_days`, and the dashboard's lookback input uses it as its
   upper bound.
 - Dashboard end-to-end test (Playwright, real API and dev server) run in CI.
+- Dashboard e2e test: checks the lookback bound from `history_days` and a shorter lookback.
 
 ### Changed
 
