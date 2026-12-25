@@ -195,7 +195,7 @@ use for them, since the tools already take an `index_id`.
 
 | Route | Result |
 |---|---|
-| `GET /indices/{id}` | The `Index` (id, name, weighted constituents). An unknown id is a `422` with the `unknown_index` `ToolError`. |
+| `GET /indices/{id}` | An `IndexResponse`: the `Index` fields (id, name, weighted constituents) plus `history_days`, the trading days of return history (the largest accepted `lookback_days`, v0: 252). An unknown id is a `422` with the `unknown_index` `ToolError`. |
 | `GET /securities` | The universe as `Security[]` (ticker, name, sector), to join with the constituents by ticker. |
 
 Errors are JSON with a `kind`: a `ToolError` for an input the engine rejects (`422`, or `500` for

@@ -80,6 +80,23 @@ describe("TrackingErrorPanel", () => {
     expect(computeTrackingError).toHaveBeenLastCalledWith({ index_id: "test_index", basket });
   });
 
+  it("bounds the lookback by the index's history when it is known", async () => {
+    const { client } = mockClient(() => ({ ok: true, value: report }));
+    const { rerender } = render(
+      <TrackingErrorPanel indexId="test_index" basket={basket} client={client} />,
+    );
+    const input = screen.getByLabelText("Lookback (trading days)");
+    expect(input).not.toHaveAttribute("max");
+    expect(input).toHaveAttribute("placeholder", "Full history");
+
+    rerender(
+      <TrackingErrorPanel indexId="test_index" basket={basket} historyDays={252} client={client} />,
+    );
+    expect(input).toHaveAttribute("max", "252");
+    expect(input).toHaveAttribute("placeholder", "Full history (252 days)");
+    await screen.findByText("365.6 bps");
+  });
+
   it("shows the engine's own reason when it rejects the request", async () => {
     const { client } = mockClient(() => ({
       ok: false,

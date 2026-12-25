@@ -1,6 +1,6 @@
 // A small fixed basket and index for component tests: weights chosen to check by hand.
 import type { Basket } from "../types/Basket";
-import type { Index } from "../types/Index";
+import type { IndexResponse } from "../types/IndexResponse";
 import type { Security } from "../types/Security";
 
 export const securities: Security[] = [
@@ -9,9 +9,10 @@ export const securities: Security[] = [
   { ticker: "XOM", name: "Exxon Mobil Corp.", sector: "Energy" },
 ];
 
-export const index: Index = {
+export const index: IndexResponse = {
   id: "test_index",
   name: "Test Index",
+  history_days: 252,
   constituents: [
     { ticker: "AAPL", weight: 0.5 },
     { ticker: "MSFT", weight: 0.3 },
