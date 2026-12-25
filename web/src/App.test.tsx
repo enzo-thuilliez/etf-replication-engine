@@ -15,6 +15,7 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "ETF Replication Engine" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Optimize" })).toBeInTheDocument();
     expect(client.getIndex).toHaveBeenCalledWith("us_large_cap_30");
+    expect(screen.getByRole("complementary", { name: "Agent chat" })).toBeInTheDocument();
   });
 
   it("says so when the API is not running", async () => {

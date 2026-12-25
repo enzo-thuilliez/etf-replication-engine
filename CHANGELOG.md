@@ -48,6 +48,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   control, and active weight by sector as a diverging bar chart.
 - Dashboard optimize workflow: constraints form, `optimize_basket` proposal with its composition
   and tracking error, and the trades and cost of `simulate_rebalance` from a current basket.
+- Dashboard agent chat panel: a collapsible, disabled shell beside the workflow, wired in Phase 3.
 
 ### Changed
 

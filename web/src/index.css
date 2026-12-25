@@ -1,0 +1,18 @@
+/* Minimal layout: the dashboard, with the agent chat panel on the right on wide screens. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+.layout > aside {
+  position: sticky;
+  top: 1rem;
+}
+
+@media (max-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
