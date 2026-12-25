@@ -44,6 +44,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dashboard API client: typed calls through the Vite dev proxy (`/api`), with tool, request and
   "API unavailable" errors told apart.
 - Dashboard basket composition view: basket vs index weights in a sortable table and a bar chart.
+- Dashboard tracking error panel: TE and volatilities from `compute_tracking_error`, a lookback
+  control, and active weight by sector as a diverging bar chart.
 - Agent package: LangChain, Azure OpenAI and MCP dependencies, with its configuration read from
   environment variables only.
 
