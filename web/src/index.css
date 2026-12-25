@@ -149,6 +149,11 @@ input[type="number"] {
   width: 8rem;
 }
 
+/* Wide enough for a placeholder such as "Full history (252 days)" to show in full. */
+input[type="number"][placeholder] {
+  width: 14rem;
+}
+
 textarea {
   min-height: 5rem;
 }
