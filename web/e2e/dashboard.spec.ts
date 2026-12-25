@@ -25,6 +25,15 @@ test("optimizes from a current basket, then shows the engine's reason for an inf
   await expect(page.getByRole("table", { name: /Active weight by sector/ })).toBeVisible();
   const tracking = page.getByRole("region", { name: "Tracking error" });
   await expect(tracking.getByText(/[\d.]+ bps/).first()).toBeVisible();
+
+  // The lookback bound comes from the API (`history_days` on GET /indices/{id}).
+  const lookback = tracking.getByLabel("Lookback (trading days)");
+  await expect(lookback).toHaveAttribute("max", /^\d+$/);
+  const historyDays = await lookback.getAttribute("max");
+  await expect(lookback).toHaveAttribute("placeholder", `Full history (${historyDays} days)`);
+  await lookback.fill("60");
+  await tracking.getByRole("button", { name: "Apply" }).click();
+  await expect(tracking.getByText(/[\d.]+ bps/).first()).toBeVisible();
   const rebalance = page.getByRole("region", { name: "Rebalance from the current basket" });
   await expect(rebalance.getByText("Turnover")).toBeVisible();
 
