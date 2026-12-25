@@ -2,3 +2,6 @@
 src/types/
 dist/
 pnpm-lock.yaml
+# Playwright output (pnpm run e2e).
+test-results/
+playwright-report/

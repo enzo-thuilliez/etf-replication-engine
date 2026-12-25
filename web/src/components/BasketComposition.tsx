@@ -1,5 +1,14 @@
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { Basket } from "../types/Basket";
 import type { Index } from "../types/Index";
 import type { Security } from "../types/Security";
@@ -20,7 +29,8 @@ const COLUMNS: { id: SortColumn; label: string; numeric: boolean }[] = [
   { id: "activeWeight", label: "Active", numeric: true },
 ];
 
-const CHART_WIDTH = 900;
+/** Width before the container is measured (and in tests, where nothing is). */
+const INITIAL_WIDTH = 900;
 const CHART_HEIGHT = 320;
 
 /** A basket against its index: what it holds, what it misses, and by how much. */
@@ -46,24 +56,29 @@ export function BasketComposition({ basket, index, securities }: BasketCompositi
       <p>
         {basket.positions.length} positions; index has {index.constituents.length} constituents.
       </p>
-      <BarChart
-        width={CHART_WIDTH}
+      <ResponsiveContainer
+        width="100%"
         height={CHART_HEIGHT}
-        data={rows.map((row) => ({
-          ticker: row.ticker,
-          basket: row.basketWeight * 100,
-          index: row.indexWeight * 100,
-        }))}
-        accessibilityLayer
+        initialDimension={{ width: INITIAL_WIDTH, height: CHART_HEIGHT }}
       >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="ticker" interval={0} angle={-45} textAnchor="end" height={60} />
-        <YAxis unit="%" />
-        <Tooltip formatter={(value) => `${Number(value).toFixed(2)}%`} />
-        <Legend />
-        <Bar dataKey="index" name="Index" fill="#9ca3af" />
-        <Bar dataKey="basket" name="Basket" fill="#2563eb" />
-      </BarChart>
+        <BarChart
+          barGap={2}
+          data={rows.map((row) => ({
+            ticker: row.ticker,
+            basket: row.basketWeight * 100,
+            index: row.indexWeight * 100,
+          }))}
+          accessibilityLayer
+        >
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="ticker" interval={0} angle={-45} textAnchor="end" height={60} />
+          <YAxis unit="%" />
+          <Tooltip formatter={(value) => `${Number(value).toFixed(2)}%`} />
+          <Legend />
+          <Bar dataKey="index" name="Index" fill="var(--series-2)" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="basket" name="Basket" fill="var(--series-1)" radius={[4, 4, 0, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
       <table>
         <thead>
           <tr>
@@ -71,6 +86,7 @@ export function BasketComposition({ basket, index, securities }: BasketCompositi
               <th
                 key={id}
                 scope="col"
+                className={numeric ? "num" : undefined}
                 aria-sort={
                   sort.column !== id ? "none" : sort.descending ? "descending" : "ascending"
                 }
@@ -89,9 +105,9 @@ export function BasketComposition({ basket, index, securities }: BasketCompositi
                 {row.ticker}
               </th>
               <td>{row.sector}</td>
-              <td>{formatWeight(row.basketWeight)}</td>
-              <td>{formatWeight(row.indexWeight)}</td>
-              <td>{formatActiveWeight(row.activeWeight)}</td>
+              <td className="num">{formatWeight(row.basketWeight)}</td>
+              <td className="num">{formatWeight(row.indexWeight)}</td>
+              <td className="num">{formatActiveWeight(row.activeWeight)}</td>
             </tr>
           ))}
         </tbody>
