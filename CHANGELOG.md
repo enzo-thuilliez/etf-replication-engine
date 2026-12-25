@@ -58,6 +58,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dashboard e2e test: checks the lookback bound from `history_days` and a shorter lookback.
 - Agent package: LangChain, Azure OpenAI and MCP dependencies, with its configuration read from
   environment variables only.
+- Agent MCP client: the three engine tools loaded from `mcp-server` over stdio, with engine
+  errors returned to the model as data.
 
 ### Changed
 
