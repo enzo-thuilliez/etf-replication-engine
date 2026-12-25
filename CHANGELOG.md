@@ -51,6 +51,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dashboard agent chat panel: a collapsible, disabled shell beside the workflow, wired in Phase 3.
 - `docs/dashboard.md`: running and using the dashboard, with screenshots; `docs/architecture.md`
   filled in with the components and data flow.
+- `GET /indices/{id}` returns `history_days`, and the dashboard's lookback input uses it as its
+  upper bound.
 - Dashboard end-to-end test (Playwright, real API and dev server) run in CI.
 
 ### Changed

@@ -8,6 +8,8 @@ import { formatActiveWeight, formatBps } from "./format";
 export interface TrackingErrorPanelProps {
   indexId: string;
   basket: Basket;
+  /** Trading days of return history: the longest window the engine accepts. */
+  historyDays?: number;
   client?: ApiClient;
 }
 
@@ -31,6 +33,7 @@ const NEGATIVE = "#dc2626";
 export function TrackingErrorPanel({
   indexId,
   basket,
+  historyDays,
   client = defaultClient,
 }: TrackingErrorPanelProps) {
   // `undefined` = the full history (the engine's default).
@@ -76,8 +79,11 @@ export function TrackingErrorPanel({
           <input
             type="number"
             min={MIN_LOOKBACK_DAYS}
+            max={historyDays}
             step={1}
-            placeholder="Full history"
+            placeholder={
+              historyDays === undefined ? "Full history" : `Full history (${historyDays} days)`
+            }
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
