@@ -21,7 +21,9 @@ export function RebalanceView({ result }: { result: RebalanceResult }) {
             <tr>
               <th scope="col">Ticker</th>
               <th scope="col">Direction</th>
-              <th scope="col">Size</th>
+              <th scope="col" className="num">
+                Size
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -29,7 +31,7 @@ export function RebalanceView({ result }: { result: RebalanceResult }) {
               <tr key={trade.ticker}>
                 <th scope="row">{trade.ticker}</th>
                 <td>{trade.direction === "buy" ? "Buy" : "Sell"}</td>
-                <td>{formatWeight(trade.delta_weight)}</td>
+                <td className="num">{formatWeight(trade.delta_weight)}</td>
               </tr>
             ))}
           </tbody>
