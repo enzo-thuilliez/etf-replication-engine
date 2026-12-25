@@ -11,12 +11,14 @@ the LangChain agent in `src/agent/`. It is an **interface contract**, written be
 implementation exists, so that the engine, the MCP layer, and the agent are all built towards the
 same expectations. See [PROJECT.md](PROJECT.md) for the domain background behind each tool.
 
-> **Current stage: Phase 1 (engine + MCP tools MVP), see the [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).** Do not
+> **Current stage: Phase 3 (agent), see the [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).** Do not
 > assume any of the business logic described in PROJECT.md or AGENTS.md already exists in code —
 > check before referencing a function, tool, or type as if it's real.
 >
 > The three tools below are implemented in `engine` and served over MCP (stdio) by
-> `mcp-server`; the agent (`src/agent/`) is not built yet.
+> `mcp-server`. The agent (`src/agent/`) follows the behavior contract below and runs as a
+> terminal chat (`make run-agent`, see [docs/agent.md](docs/agent.md)). The dashboard's chat
+> panel is not wired to it yet, and the agent is not yet evaluated against a real model.
 
 **Language:** everything in this repository is written in English — docs, code, comments,
 docstrings, commit messages, tool descriptions, and error messages. This holds even when the
