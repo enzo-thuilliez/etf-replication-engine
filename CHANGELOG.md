@@ -46,6 +46,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dashboard basket composition view: basket vs index weights in a sortable table and a bar chart.
 - Dashboard tracking error panel: TE and volatilities from `compute_tracking_error`, a lookback
   control, and active weight by sector as a diverging bar chart.
+- Dashboard optimize workflow: constraints form, `optimize_basket` proposal with its composition
+  and tracking error, and the trades and cost of `simulate_rebalance` from a current basket.
 
 ### Changed
 
