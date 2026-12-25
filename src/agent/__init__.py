@@ -1,6 +1,8 @@
 """Agent orchestration layer (LangChain + Azure OpenAI) consuming the Rust MCP server.
 
-TODO: implement the LangChain agent, tool bindings to the MCP server, and the Azure OpenAI
-client configuration. See AGENTS.md for the expected MCP tool contract and agent behavior
-contract, and PROJECT.md for the domain problem the tools solve.
+- `agent.config`: settings from the environment (Azure OpenAI, MCP server command).
+- `agent.tools`: the engine's three tools, from `mcp-server` over MCP stdio.
+- `agent.core`: the tool-calling agent and the AGENTS.md behavior contract it follows.
+
+See AGENTS.md for the tool and agent contracts, and PROJECT.md for the domain problem.
 """
