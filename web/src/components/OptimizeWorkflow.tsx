@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api as defaultClient, describeError, type ApiClient, type ApiError } from "../api/client";
 import type { Basket } from "../types/Basket";
-import type { Index } from "../types/Index";
+import type { IndexResponse } from "../types/IndexResponse";
 import type { OptimizeResult } from "../types/OptimizeResult";
 import type { RebalanceResult } from "../types/RebalanceResult";
 import type { Security } from "../types/Security";
@@ -12,7 +12,7 @@ import { RebalanceView } from "./RebalanceView";
 import { TrackingErrorPanel } from "./TrackingErrorPanel";
 
 export interface OptimizeWorkflowProps {
-  index: Index;
+  index: IndexResponse;
   securities: readonly Security[];
   client?: ApiClient;
 }
@@ -158,7 +158,7 @@ function Result({
   client,
 }: {
   outcome: Outcome;
-  index: Index;
+  index: IndexResponse;
   securities: readonly Security[];
   client: ApiClient;
 }) {
@@ -181,7 +181,12 @@ function Result({
             .
           </p>
           <BasketComposition basket={outcome.basket} index={index} securities={securities} />
-          <TrackingErrorPanel indexId={index.id} basket={outcome.basket} client={client} />
+          <TrackingErrorPanel
+            indexId={index.id}
+            basket={outcome.basket}
+            historyDays={index.history_days}
+            client={client}
+          />
           {outcome.rebalance.status === "none" && (
             <p>Enter a current basket to see the trades and cost of getting to this proposal.</p>
           )}

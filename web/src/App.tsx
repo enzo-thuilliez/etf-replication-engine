@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api as defaultClient, describeError, type ApiClient, type ApiError } from "./api/client";
 import { ChatPanel } from "./components/ChatPanel";
 import { OptimizeWorkflow } from "./components/OptimizeWorkflow";
-import type { Index } from "./types/Index";
+import type { IndexResponse } from "./types/IndexResponse";
 import type { Security } from "./types/Security";
 
 /** The one index v0 ships (docs/SPECS.md §3). */
@@ -10,7 +10,7 @@ export const INDEX_ID = "us_large_cap_30";
 
 type Dataset =
   | { status: "loading" }
-  | { status: "ready"; index: Index; securities: Security[] }
+  | { status: "ready"; index: IndexResponse; securities: Security[] }
   | { status: "failed"; error: ApiError };
 
 export default function App({ client = defaultClient }: { client?: ApiClient }) {
