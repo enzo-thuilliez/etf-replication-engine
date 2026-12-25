@@ -91,6 +91,33 @@ jobs:
       - run: pnpm run build
       - run: pnpm test
 
+  e2e:
+    name: Dashboard end-to-end (Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Build the API before Playwright starts it, so its start-up timeout covers no compile.
+      - run: cargo build -p mcp-server
+      - run: pnpm exec playwright install --with-deps chromium
+      # The test only talks to 127.0.0.1 (the API and the Vite dev server).
+      - run: pnpm run e2e --trace off
+
   diagram:
     name: diagram (README matches the code)
     runs-on: ubuntu-latest
@@ -104,7 +131,7 @@ jobs:
   ci-pass:
     name: ci-pass
     if: always()
-    needs: [rust, cargo-deny, python, web, diagram]
+    needs: [rust, cargo-deny, python, web, e2e, diagram]
     runs-on: ubuntu-latest
     steps:
       - name: Check that every CI job passed

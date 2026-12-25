@@ -53,6 +53,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   filled in with the components and data flow.
 - `GET /indices/{id}` returns `history_days`, and the dashboard's lookback input uses it as its
   upper bound.
+- Dashboard end-to-end test (Playwright, real API and dev server) run in CI.
 - Dashboard stylesheet with light and dark modes, and charts that follow their column's width.
 
 ### Changed
