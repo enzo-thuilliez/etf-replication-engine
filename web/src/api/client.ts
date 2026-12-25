@@ -4,7 +4,7 @@
 // the API reports. Request and result types are generated from the Rust structs
 // (web/src/types, `make gen-types`); none is written by hand here.
 
-import type { Index } from "../types/Index";
+import type { IndexResponse } from "../types/IndexResponse";
 import type { OptimizeRequest } from "../types/OptimizeRequest";
 import type { OptimizeResult } from "../types/OptimizeResult";
 import type { RebalanceRequest } from "../types/RebalanceRequest";
@@ -50,7 +50,7 @@ export interface ApiClient {
   optimizeBasket(request: OptimizeRequest): Promise<ApiResult<OptimizeResult>>;
   computeTrackingError(request: TrackingErrorRequest): Promise<ApiResult<TrackingErrorReport>>;
   simulateRebalance(request: RebalanceRequest): Promise<ApiResult<RebalanceResult>>;
-  getIndex(indexId: string): Promise<ApiResult<Index>>;
+  getIndex(indexId: string): Promise<ApiResult<IndexResponse>>;
   getSecurities(): Promise<ApiResult<Security[]>>;
 }
 
