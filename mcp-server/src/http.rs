@@ -3,7 +3,8 @@
 //! `POST /optimize_basket`, `POST /compute_tracking_error` and `POST /simulate_rebalance` take
 //! and return the same JSON as the MCP tools (docs/SPECS.md §2). Two read-only routes expose the
 //! static dataset, which the dashboard needs to draw a basket against its index:
-//! - `GET /indices/{id}`: the [`engine::Index`] (id, name, weighted constituents);
+//! - `GET /indices/{id}`: an [`IndexResponse`], the [`engine::Index`] (id, name, weighted
+//!   constituents) plus `history_days`, the trading days of return history behind it;
 //! - `GET /securities`: the universe, as a list of [`engine::Security`] (ticker, name, sector).
 //!
 //! Status codes:
@@ -27,7 +28,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use engine::{
-    compute_tracking_error, optimize_basket, simulate_rebalance, Dataset, OptimizeRequest,
+    compute_tracking_error, optimize_basket, simulate_rebalance, Dataset, Index, OptimizeRequest,
     RebalanceRequest, ToolError, TrackingErrorRequest,
 };
 use serde::{Deserialize, Serialize};
@@ -43,6 +44,22 @@ pub enum RequestError {
         /// What is wrong with the body, as axum reports it.
         reason: String,
     },
+}
+
+/// Body of `GET /indices/{id}`: the index, flattened, plus the length of its return history.
+///
+/// `history_days` is the largest `lookback_days` that `compute_tracking_error` accepts, so the
+/// dashboard can bound its input instead of learning the limit from an error.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct IndexResponse {
+    /// The index: id, name and weighted constituents.
+    #[serde(flatten)]
+    #[cfg_attr(feature = "ts", ts(flatten))]
+    pub index: Index,
+    /// Trading days of return history in the dataset (v0: 252).
+    #[cfg_attr(feature = "ts", ts(as = "u32"))]
+    pub history_days: usize,
 }
 
 /// The router for the three operations and the read-only dataset routes, sharing one loaded
@@ -84,7 +101,10 @@ async fn rebalance(State(data): State<Arc<Dataset>>, body: Body<RebalanceRequest
 }
 
 async fn index(State(data): State<Arc<Dataset>>, Path(id): Path<String>) -> Response {
-    respond(data.index(&id))
+    respond(data.index(&id).map(|index| IndexResponse {
+        index: index.clone(),
+        history_days: data.trading_days(),
+    }))
 }
 
 async fn securities(State(data): State<Arc<Dataset>>) -> Response {
