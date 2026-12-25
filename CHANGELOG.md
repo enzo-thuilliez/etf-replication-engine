@@ -55,6 +55,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   upper bound.
 - Dashboard end-to-end test (Playwright, real API and dev server) run in CI.
 - Dashboard stylesheet with light and dark modes, and charts that follow their column's width.
+- Dashboard e2e test: checks the lookback bound from `history_days` and a shorter lookback.
 
 ### Changed
 
