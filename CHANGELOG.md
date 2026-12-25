@@ -64,6 +64,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   behavior contract.
 - Offline agent scenario tests: chaining, infeasible constraints and unknown tickers run
   against the real engine with a fake model.
+- `make run-agent`: a terminal chat with the agent that shows each tool call as it happens.
 
 ### Changed
 
