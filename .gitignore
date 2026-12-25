@@ -17,6 +17,8 @@ __pycache__/
 # --- Node / web ---
 web/node_modules/
 web/dist/
+web/test-results/
+web/playwright-report/
 web/.vite/
 node_modules/
 

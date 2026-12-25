@@ -46,6 +46,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dashboard basket composition view: basket vs index weights in a sortable table and a bar chart.
 - Dashboard tracking error panel: TE and volatilities from `compute_tracking_error`, a lookback
   control, and active weight by sector as a diverging bar chart.
+- Dashboard optimize workflow: constraints form, `optimize_basket` proposal with its composition
+  and tracking error, and the trades and cost of `simulate_rebalance` from a current basket.
+- Dashboard agent chat panel: a collapsible, disabled shell beside the workflow, wired in Phase 3.
+- `docs/dashboard.md`: running and using the dashboard, with screenshots; `docs/architecture.md`
+  filled in with the components and data flow.
+- `GET /indices/{id}` returns `history_days`, and the dashboard's lookback input uses it as its
+  upper bound.
+- Dashboard end-to-end test (Playwright, real API and dev server) run in CI.
+- Dashboard stylesheet with light and dark modes, and charts that follow their column's width.
+- Dashboard e2e test: checks the lookback bound from `history_days` and a shorter lookback.
 - Agent package: LangChain, Azure OpenAI and MCP dependencies, with its configuration read from
   environment variables only.
 - Agent MCP client: the three engine tools loaded from `mcp-server` over stdio, with engine
@@ -59,3 +69,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - README architecture diagram linked to the code with `%% node: path` comments.
 - Roadmap: one GitHub milestone per phase (deliverables in its description) instead of
   `ROADMAP.md`.
+- `docs/dashboard.md` screenshots retaken with the dashboard styling.
+
+### Fixed
+
+- Dashboard: the lookback placeholder, "Full history (252 days)", is no longer cut off.
