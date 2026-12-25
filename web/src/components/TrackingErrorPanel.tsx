@@ -1,5 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { api as defaultClient, describeError, type ApiClient, type ApiError } from "../api/client";
 import type { Basket } from "../types/Basket";
 import type { TrackingErrorReport } from "../types/TrackingErrorReport";
@@ -8,6 +18,8 @@ import { formatActiveWeight, formatBps } from "./format";
 export interface TrackingErrorPanelProps {
   indexId: string;
   basket: Basket;
+  /** Trading days of return history: the longest window the engine accepts. */
+  historyDays?: number;
   client?: ApiClient;
 }
 
@@ -19,10 +31,12 @@ type State =
   | { status: "ready"; report: TrackingErrorReport }
   | { status: "failed"; error: ApiError };
 
-const CHART_WIDTH = 640;
+/** Width before the container is measured (and in tests, where nothing is). */
+const INITIAL_WIDTH = 640;
 const ROW_HEIGHT = 28;
-const POSITIVE = "#2563eb";
-const NEGATIVE = "#dc2626";
+// Diverging pair: overweight and underweight read as opposites (see index.css).
+const POSITIVE = "var(--diverging-positive)";
+const NEGATIVE = "var(--diverging-negative)";
 
 /**
  * A basket's tracking error against its index, and why: the volatilities behind it and the
@@ -31,6 +45,7 @@ const NEGATIVE = "#dc2626";
 export function TrackingErrorPanel({
   indexId,
   basket,
+  historyDays,
   client = defaultClient,
 }: TrackingErrorPanelProps) {
   // `undefined` = the full history (the engine's default).
@@ -76,8 +91,11 @@ export function TrackingErrorPanel({
           <input
             type="number"
             min={MIN_LOOKBACK_DAYS}
+            max={historyDays}
             step={1}
-            placeholder="Full history"
+            placeholder={
+              historyDays === undefined ? "Full history" : `Full history (${historyDays} days)`
+            }
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
@@ -96,6 +114,7 @@ function Report({ report }: { report: TrackingErrorReport }) {
   const sectors = Object.entries(report.active_weight_by_sector)
     .map(([sector, activeWeight]) => ({ sector, activeWeight }))
     .sort((a, b) => b.activeWeight - a.activeWeight || a.sector.localeCompare(b.sector));
+  const chartHeight = Math.max(sectors.length, 1) * ROW_HEIGHT + 40;
 
   return (
     <>
@@ -108,38 +127,45 @@ function Report({ report }: { report: TrackingErrorReport }) {
         <dd>{formatBps(report.index_volatility_bps)}</dd>
       </dl>
       <h3>Active weight by sector</h3>
-      <BarChart
-        layout="vertical"
-        width={CHART_WIDTH}
-        height={Math.max(sectors.length, 1) * ROW_HEIGHT + 40}
-        data={sectors}
-        margin={{ left: 160 }}
-        accessibilityLayer
+      <ResponsiveContainer
+        width="100%"
+        height={chartHeight}
+        initialDimension={{ width: INITIAL_WIDTH, height: chartHeight }}
       >
-        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-        <XAxis type="number" tickFormatter={formatActiveWeight} />
-        <YAxis type="category" dataKey="sector" width={150} interval={0} />
-        <Tooltip formatter={(value) => formatActiveWeight(Number(value))} />
-        <ReferenceLine x={0} stroke="#374151" />
-        <Bar dataKey="activeWeight" name="Active weight">
-          {sectors.map(({ sector, activeWeight }) => (
-            <Cell key={sector} fill={activeWeight >= 0 ? POSITIVE : NEGATIVE} />
-          ))}
-        </Bar>
-      </BarChart>
+        <BarChart
+          layout="vertical"
+          data={sectors}
+          margin={{ left: 160 }}
+          barCategoryGap={2}
+          accessibilityLayer
+        >
+          <CartesianGrid horizontal={false} stroke="var(--grid)" />
+          <XAxis type="number" tickFormatter={formatActiveWeight} />
+          <YAxis type="category" dataKey="sector" width={150} interval={0} />
+          <Tooltip formatter={(value) => formatActiveWeight(Number(value))} />
+          <ReferenceLine x={0} stroke="var(--axis)" />
+          <Bar dataKey="activeWeight" name="Active weight">
+            {sectors.map(({ sector, activeWeight }) => (
+              <Cell key={sector} fill={activeWeight >= 0 ? POSITIVE : NEGATIVE} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
       <table>
         <caption>Active weight by sector (basket − index)</caption>
         <thead>
           <tr>
             <th scope="col">Sector</th>
-            <th scope="col">Active weight</th>
+            <th scope="col" className="num">
+              Active weight
+            </th>
           </tr>
         </thead>
         <tbody>
           {sectors.map(({ sector, activeWeight }) => (
             <tr key={sector}>
               <th scope="row">{sector}</th>
-              <td>{formatActiveWeight(activeWeight)}</td>
+              <td className="num">{formatActiveWeight(activeWeight)}</td>
             </tr>
           ))}
         </tbody>
