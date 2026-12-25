@@ -43,6 +43,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `kind` for every error.
 - Dashboard API client: typed calls through the Vite dev proxy (`/api`), with tool, request and
   "API unavailable" errors told apart.
+- Dashboard basket composition view: basket vs index weights in a sortable table and a bar chart.
 
 ### Changed
 
