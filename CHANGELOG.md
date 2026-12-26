@@ -72,6 +72,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in tests.
 - Deterministic eval harness: tool correctness, argument match, grounded numbers, surfaced errors
   and clarifying questions, with JSON and Markdown reports.
+- `make eval`: runs the configured Azure model on the golden scenarios and writes the score report
+  under `eval/reports/`.
 
 ### Changed
 
