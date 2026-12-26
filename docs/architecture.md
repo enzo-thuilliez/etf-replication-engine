@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces fit together as of Phase 2. The domain problem is in
+How the pieces fit together as of Phase 3. The domain problem is in
 [PROJECT.md](../PROJECT.md), the data model and tool shapes in [SPECS.md](SPECS.md), and the
 tool and agent contract in [AGENTS.md](../AGENTS.md). Decisions with trade-offs are recorded in
 [DECISIONS.md](../DECISIONS.md).
@@ -10,7 +10,7 @@ tool and agent contract in [AGENTS.md](../AGENTS.md). Decisions with trade-offs 
 ```mermaid
 flowchart LR
     subgraph clients["Clients"]
-        agent["Agent (Phase 3)<br/>src/agent · Python, LangChain"]
+        agent["Agent<br/>src/agent · Python, LangChain"]
         inspector["MCP Inspector / Claude Desktop"]
         web["Dashboard<br/>web/ · React, Vite"]
     end
@@ -21,7 +21,8 @@ flowchart LR
     engine["engine (Rust library)<br/>good_lp + HiGHS"]
     data[("data/*.csv<br/>embedded at build")]
 
-    agent -- "MCP" --> mcp
+    agent -- "MCP (stdio, spawns the server)" --> mcp
+    agent -. "chat" .-> azure["Azure OpenAI"]
     inspector -- "MCP" --> mcp
     web -- "/api via Vite proxy" --> http
     mcp --> engine
@@ -35,7 +36,7 @@ flowchart LR
 | `mcp-server` (MCP) | Serves the three functions as MCP tools for LLM clients. | `mcp-server` (stdio); see [mcp-usage.md](mcp-usage.md) |
 | `mcp-server` (HTTP) | Serves the same three functions, plus read-only `GET /indices/{id}` and `GET /securities`, for the dashboard. | `mcp-server http [--port N]`; see [SPECS.md §2](SPECS.md) |
 | `web` | Dashboard: optimize workflow, composition view, tracking error panel, rebalance view, chat panel shell. | Browser; see [dashboard.md](dashboard.md) |
-| `src/agent` | LangChain + Azure OpenAI agent over the MCP tools. | Phase 3 |
+| `src/agent` | LangChain + Azure OpenAI agent over the MCP tools, under the AGENTS.md behavior contract (every number from a tool, ask when ambiguous, report tool failures exactly, chain tools). | `make run-agent` (terminal chat); see [agent.md](agent.md) |
 
 ## Data flow of one dashboard run
 
@@ -51,6 +52,20 @@ flowchart LR
 
 Every step returns either a result (`200`, an infeasible proposal included) or a JSON error
 with a `kind`: a `ToolError` from the engine, or a `RequestError` from the HTTP layer.
+
+## Data flow of one agent turn
+
+1. **Start:** `make run-agent` reads the Azure OpenAI configuration from the environment and
+   starts `mcp-server` as a child process over stdio, keeping one MCP session for the chat.
+2. **Ask:** the user's message and the history go to the Azure OpenAI deployment with the system
+   prompt from `agent.core` and the three tool schemas served by the server.
+3. **Call:** when the model asks for a tool, the agent calls it over MCP. A tool error (an
+   infeasible constraint, an unknown ticker) comes back as an error result with the engine's
+   JSON, and the model is told to report that reason as is.
+4. **Answer:** the loop ends when the model answers in text. Every number in that answer must come
+   from a tool result of the same conversation.
+
+The web chat panel is still a disabled shell: how it reaches the agent is an open decision.
 
 ## Design choices
 
