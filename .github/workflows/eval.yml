@@ -1,0 +1,74 @@
+name: Eval
+
+# Scores the agent on the golden scenarios with the real Azure OpenAI deployment.
+# Manual only: it spends tokens and needs secrets, so it never runs on pushes or pull requests.
+# Set the four AZURE_OPENAI_* repository secrets (Settings > Secrets and variables > Actions).
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: "Scenario id to run (empty: all of them)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval
+  cancel-in-progress: false
+
+# Every action is pinned to a commit SHA, with its tag in a comment; Dependabot bumps both.
+
+jobs:
+  eval:
+    name: Agent eval (golden scenarios)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The secrets are only given to the two steps that need them, not to third-party actions.
+    env:
+      MCP_SERVER_COMMAND: ./target/debug/mcp-server
+    steps:
+      - name: Check that the Azure secrets are set
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+          AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+        run: |
+          missing=""
+          for name in AZURE_OPENAI_ENDPOINT AZURE_OPENAI_API_KEY AZURE_OPENAI_DEPLOYMENT AZURE_OPENAI_API_VERSION; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::missing repository secrets:$missing"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: cargo build -p mcp-server
+      - run: uv sync
+      - name: Run the eval
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+          AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+          SCENARIO: ${{ inputs.scenario }}
+          LABEL: run-${{ github.run_id }}
+        run: |
+          args=(--label "$LABEL")
+          if [ -n "$SCENARIO" ]; then args+=(--scenario "$SCENARIO"); fi
+          uv run python -m agent.evals "${args[@]}"
+          cat "eval/reports/$LABEL/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eval-report-${{ github.run_id }}
+          path: eval/reports/
+          if-no-files-found: ignore
