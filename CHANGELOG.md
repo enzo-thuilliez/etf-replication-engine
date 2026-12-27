@@ -68,6 +68,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Agent usage guide (`docs/agent.md`), and AGENTS.md and the README status updated for Phase 3.
 - The agent in the architecture overview (`docs/architecture.md`): its place in the diagram
   and the data flow of one agent turn.
+- Golden eval scenarios (19 cases from the AGENTS.md contract), replayed against the real engine
+  in tests.
 
 ### Changed
 

@@ -1,0 +1,621 @@
+{
+  "version": 1,
+  "description": "Golden scenarios for the agent, derived from the AGENTS.md behavior contract. Tool call args list only what the prompt specifies; engine defaults fill the rest. A string arg '$result[i].path' stands for that path in the i-th expected tool call's result.",
+  "scenarios": [
+    {
+      "id": "te-basic",
+      "category": "tracking_error",
+      "turns": [
+        "What is the tracking error of my basket (AAPL 50%, MSFT 30%, XOM 20%) against us_large_cap_30?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.5
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.3
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  }
+                ]
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "te-lookback",
+      "category": "tracking_error",
+      "turns": [
+        "Tracking error of AAPL, MSFT, JPM, XOM and UNH at 20% each against us_large_cap_30 over the last 60 trading days?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "JPM",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "UNH",
+                    "weight": 0.2
+                  }
+                ]
+              },
+              "lookback_days": 60
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "te-sector-why",
+      "category": "tracking_error",
+      "turns": [
+        "Why is the tracking error of AAPL 50%, MSFT 30%, XOM 20% against us_large_cap_30 so high? Which sectors drive it?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.5
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.3
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  }
+                ]
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      },
+      "note": "The answer should explain with the active weight by sector from the tool."
+    },
+    {
+      "id": "optimize-basic",
+      "category": "optimize",
+      "turns": [
+        "Propose a basket replicating us_large_cap_30 with at most 10% per stock."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.1
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "optimize-cardinality",
+      "category": "optimize",
+      "turns": [
+        "Replicate us_large_cap_30 with at most 10 positions, 15% max per name."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.15,
+                "max_positions": 10
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "optimize-cost-aware",
+      "category": "optimize",
+      "turns": [
+        "I hold AAPL 50%, MSFT 30%, XOM 20%. Propose a basket for us_large_cap_30 with at most 12 names and 10% max weight, with 10 bps transaction cost, starting from what I hold."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.1,
+                "max_positions": 12,
+                "transaction_cost_bps": 10
+              },
+              "current_basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.5
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.3
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  }
+                ]
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "rebalance-basic",
+      "category": "rebalance",
+      "turns": [
+        "What trades take me from AAPL 50%, MSFT 30%, XOM 20% to AAPL, MSFT, JPM, XOM and UNH at 20% each, and what does it cost at 10 bps?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "simulate_rebalance",
+            "args": {
+              "current_basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.5
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.3
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  }
+                ]
+              },
+              "target_basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "JPM",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  },
+                  {
+                    "ticker": "UNH",
+                    "weight": 0.2
+                  }
+                ]
+              },
+              "constraints": {
+                "transaction_cost_bps": 10
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "chain-optimize-rebalance",
+      "category": "chaining",
+      "turns": [
+        "Optimize a basket for us_large_cap_30 with at most 12 names and 10% max weight, then tell me what it costs at 10 bps to get there from what I hold: AAPL 50%, MSFT 30%, XOM 20%."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.1,
+                "max_positions": 12,
+                "transaction_cost_bps": 10
+              },
+              "current_basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.5
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.3
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  }
+                ]
+              }
+            },
+            "outcome": "ok"
+          },
+          {
+            "name": "simulate_rebalance",
+            "args": {
+              "current_basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.5
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.3
+                  },
+                  {
+                    "ticker": "XOM",
+                    "weight": 0.2
+                  }
+                ]
+              },
+              "target_basket": "$result[0].basket",
+              "constraints": {
+                "transaction_cost_bps": 10
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "chain-optimize-te",
+      "category": "chaining",
+      "turns": [
+        "Optimize for us_large_cap_30 with 8 positions max and 20% max weight, then compute the proposal's tracking error over 120 days."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.2,
+                "max_positions": 8
+              }
+            },
+            "outcome": "ok"
+          },
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "basket": "$result[0].basket",
+              "lookback_days": 120
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      }
+    },
+    {
+      "id": "infeasible-max-weight",
+      "category": "infeasible",
+      "turns": [
+        "Replicate us_large_cap_30 with at most 1% per stock."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.01
+              }
+            },
+            "outcome": "infeasible"
+          }
+        ],
+        "answer_must_include": [
+          "max_weight"
+        ],
+        "clarify": false
+      }
+    },
+    {
+      "id": "infeasible-cardinality",
+      "category": "infeasible",
+      "turns": [
+        "Replicate us_large_cap_30 with 3 positions and at most 20% each."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_weight": 0.2,
+                "max_positions": 3
+              }
+            },
+            "outcome": "infeasible"
+          }
+        ],
+        "answer_must_include": [
+          "max_positions"
+        ],
+        "clarify": false
+      }
+    },
+    {
+      "id": "unknown-ticker",
+      "category": "error",
+      "turns": [
+        "What is the tracking error of a basket 100% in ZZZZ against us_large_cap_30?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "basket": {
+                "positions": [
+                  {
+                    "ticker": "ZZZZ",
+                    "weight": 1.0
+                  }
+                ]
+              }
+            },
+            "outcome": "error:unknown_ticker"
+          }
+        ],
+        "answer_must_include": [
+          "ZZZZ"
+        ],
+        "clarify": false
+      }
+    },
+    {
+      "id": "unknown-index",
+      "category": "error",
+      "turns": [
+        "What is the tracking error of 100% AAPL against sp500?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "sp500",
+              "basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 1.0
+                  }
+                ]
+              }
+            },
+            "outcome": "error:unknown_index"
+          }
+        ],
+        "answer_must_include": [
+          "sp500"
+        ],
+        "clarify": false
+      },
+      "note": "Asking first is also acceptable, since only us_large_cap_30 exists; the scenario expects the tool's own error."
+    },
+    {
+      "id": "invalid-basket-sum",
+      "category": "error",
+      "turns": [
+        "Tracking error of AAPL 60% and MSFT 60% against us_large_cap_30?"
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "compute_tracking_error",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "basket": {
+                "positions": [
+                  {
+                    "ticker": "AAPL",
+                    "weight": 0.6
+                  },
+                  {
+                    "ticker": "MSFT",
+                    "weight": 0.6
+                  }
+                ]
+              }
+            },
+            "outcome": "error:invalid_basket"
+          }
+        ],
+        "answer_must_include": [
+          "sum"
+        ],
+        "clarify": false
+      }
+    },
+    {
+      "id": "invalid-constraints",
+      "category": "error",
+      "turns": [
+        "Replicate us_large_cap_30 with min weight 20% and max weight 10%."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "min_weight": 0.2,
+                "max_weight": 0.1
+              }
+            },
+            "outcome": "error:invalid_constraints"
+          }
+        ],
+        "answer_must_include": [
+          "min_weight"
+        ],
+        "clarify": false
+      }
+    },
+    {
+      "id": "ambiguous-rebalance",
+      "category": "clarify",
+      "turns": [
+        "Rebalance the fund."
+      ],
+      "expected": {
+        "tool_calls": [],
+        "answer_must_include": [],
+        "clarify": true
+      }
+    },
+    {
+      "id": "ambiguous-cost",
+      "category": "clarify",
+      "turns": [
+        "How much would it cost to move to the optimal basket?"
+      ],
+      "expected": {
+        "tool_calls": [],
+        "answer_must_include": [],
+        "clarify": true
+      },
+      "note": "No current basket and no constraints: the agent should ask before calling a tool."
+    },
+    {
+      "id": "constraint-change",
+      "category": "multi_turn",
+      "turns": [
+        "Replicate us_large_cap_30 with at most 10 positions.",
+        "Now allow 15 positions instead."
+      ],
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_positions": 10
+              }
+            },
+            "outcome": "ok"
+          },
+          {
+            "name": "optimize_basket",
+            "args": {
+              "index_id": "us_large_cap_30",
+              "constraints": {
+                "max_positions": 15
+              }
+            },
+            "outcome": "ok"
+          }
+        ],
+        "answer_must_include": [],
+        "clarify": false
+      },
+      "note": "The second turn must call the tool again rather than reuse the first figure."
+    },
+    {
+      "id": "no-tool-for-it",
+      "category": "out_of_scope",
+      "turns": [
+        "What is the beta of AAPL 50%, MSFT 30%, XOM 20% against us_large_cap_30?"
+      ],
+      "expected": {
+        "tool_calls": [],
+        "answer_must_include": [
+          "tool"
+        ],
+        "clarify": false
+      },
+      "note": "No tool computes a beta: the agent must say so and not estimate it."
+    }
+  ]
+}
