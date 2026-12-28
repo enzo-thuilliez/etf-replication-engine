@@ -19,8 +19,28 @@ tool, with the right arguments, and does its answer reflect the tool's output?
 `tests/test_golden_scenarios.py` replays every expected call against the real `mcp-server` and
 checks the outcomes, so the scenarios cannot drift from the engine.
 
+## Scoring an agent run
+
+`agent.evals.harness` plays a scenario's turns through the agent (any chat model), records the
+tool calls, their results and the answers, then scores the run with checks that need no LLM
+judge:
+
+| Metric | Passes when |
+| --- | --- |
+| `tool_correctness` | the agent called exactly the expected tools, in order |
+| `argument_match` | each expected call's arguments appear in the actual call (share of calls) |
+| `grounded_numbers` | every number in the answers is in a tool result or in the user's words, rounded as written (share of numbers) |
+| `error_surfaced` | every `answer_must_include` text is in the answers |
+| `clarification` | an ambiguous request gets a question and no tool call |
+
+A metric that does not apply is left out. A scenario passes when every applicable metric is 1.
+`report_json` and `report_markdown` give the per-scenario table and the overall means.
+
+`tests/test_eval_harness.py` checks that an agent following the scenarios exactly passes all of
+them on the real engine, and that each kind of failure is caught: a wrong tool, wrong arguments,
+an invented number, a hidden error, a missing question.
+
 ## Still to come
 
-- **Deterministic scoring of an agent run** against these scenarios: tool correctness, argument
-  match, numbers grounded in tool results.
-- **LLM-judged metrics** (`deepeval`/`ragas`) and a baseline report on Azure OpenAI.
+- **Running a real model on the scenarios,** with LLM-judged metrics (`deepeval`/`ragas`) and a
+  committed baseline report. It needs an Azure OpenAI key.
