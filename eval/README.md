@@ -40,7 +40,20 @@ A metric that does not apply is left out. A scenario passes when every applicabl
 them on the real engine, and that each kind of failure is caught: a wrong tool, wrong arguments,
 an invented number, a hidden error, a missing question.
 
+## Running the eval
+
+```sh
+make eval                                     # every scenario, on the configured Azure deployment
+uv run python -m agent.evals --scenario te-basic --scenario ambiguous-rebalance
+uv run python -m agent.evals --label baseline # report folder name (default: the UTC time)
+```
+
+The runner reads the same Azure OpenAI variables as the agent (see [.env.example](../.env.example)),
+starts `mcp-server`, plays each scenario through the Azure OpenAI model, prints the Markdown
+table and writes `report.json` and `report.md` to `eval/reports/<label>/`. Without the Azure
+variables it stops before running anything and names the missing ones.
+
 ## Still to come
 
-- **Running a real model on the scenarios,** with LLM-judged metrics (`deepeval`/`ragas`) and a
-  committed baseline report. It needs an Azure OpenAI key.
+- **A first baseline report,** run with a real key and committed under `eval/reports/`.
+- **LLM-judged metrics** (`deepeval`/`ragas`) next to the deterministic ones.
