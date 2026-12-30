@@ -41,3 +41,39 @@ cost. It only chooses among the L1-optimal baskets, the one with the most even d
   tolerance on the fixed value, for no practical gain over a small `ε`.
 - *A true quadratic term.* Needs a QP/MIQP solver path through `good_lp`; out of the v0 LP/MIP
   scope (SPECS §4).
+
+## 0003: The dashboard reaches the agent through a small stateless chat service
+
+(0002, on the Docker images, is in its own pull request; the number is kept for it.)
+
+**Context.** The dashboard has a chat panel, but the agent only runs as a terminal chat. The
+browser cannot hold the Azure OpenAI key, and the agent is Python (LangChain) while the API is
+Rust. Something has to sit between the panel and the agent.
+
+**Decision.**
+- A small **FastAPI** service in `src/agent` (`agent.server`) runs the same agent as
+  `make run-agent`: same system prompt, same three tools over one `mcp-server` child process.
+- `POST /chat` is **stateless**: the browser sends the conversation (user and assistant text)
+  and gets back the reply and the tool calls of that turn. The server keeps no session.
+- **One response per turn**, no streaming in v1. The panel shows the tool calls once the turn
+  is done.
+- The service binds `127.0.0.1` by default. The dashboard reaches it at `/agent/*` through the
+  same proxy as `/api/*` (Vite in development, nginx in Docker), so there is still one origin
+  and no CORS.
+
+**Consequences.**
+- No key in the browser; the key stays where it already is (the environment of the agent).
+- Stateless turns fit the contract: the agent re-checks numbers with the tools after any change
+  instead of trusting an earlier figure, and a restart loses nothing. The cost is that tool
+  results from earlier turns are not resent: a follow-up question calls the tools again.
+- One more process to run (`make run-agent-api`), and one more service in Docker.
+- Turns are serialized on the one `mcp-server` session; fine for one user on one machine.
+
+**Alternatives considered.**
+- *A proxy through axum (Rust) to the Python agent.* Still needs a Python HTTP endpoint behind
+  it, and adds an LLM concern to the engine's server crate.
+- *The agent in the browser* (LangChain.js and a WASM or HTTP engine). Rejected: the Azure key
+  would be in the browser.
+- *Server-side sessions.* Hidden state, lost on restart, and nothing the contract needs.
+- *Streaming the turn (SSE).* Better feedback on long turns; left for later, the response
+  format leaves room for it.
