@@ -75,6 +75,19 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `make eval`: runs the configured Azure model on the golden scenarios and writes the score report
   under `eval/reports/`.
 - Manual **Eval** workflow: scores the agent on GitHub with the Azure secrets and uploads the report.
+- `mcp-server http --host ADDR`: choose the HTTP bind address (default `127.0.0.1`), for
+  containers.
+- `mcp-server/Dockerfile`: the HTTP API (and MCP over stdio) as a small non-root image with a
+  healthcheck.
+- `src/agent/Dockerfile`: the terminal agent with `mcp-server` bundled, Azure settings from the
+  environment only.
+- `docker-compose.yml` turned on: API and dashboard on `127.0.0.1` (`make docker-up`), the agent
+  with `make docker-agent`.
+- `web/Dockerfile`: the dashboard's production build served by unprivileged nginx, with `/api`
+  forwarded to the HTTP API as in dev.
+- CI builds the three Docker images (hadolint, no push) and validates `docker-compose.yml`;
+  Dependabot bumps the base images.
+- Docker docs: README "Run with Docker", `docs/deployment.md`, and ADR 0002 on the image design.
 
 ### Changed
 

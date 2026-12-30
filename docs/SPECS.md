@@ -188,9 +188,12 @@ This directly implements AGENTS.md's principle #3 ("tools fail loudly and specif
 
 ### HTTP API (for the dashboard)
 
-`mcp-server http` serves the same three operations on `127.0.0.1` (`POST /optimize_basket`,
+`mcp-server http [--host ADDR] [--port N]` serves the same three operations on `ADDR:N`,
+by default `127.0.0.1:8080` (`POST /optimize_basket`,
 `POST /compute_tracking_error`, `POST /simulate_rebalance`, with the request and result JSON
-above), plus two read-only routes over the static dataset. They are HTTP only: the agent has no
+above), plus two read-only routes over the static dataset. There is no auth (§5), so the API
+must not be reachable from other machines: `--host 0.0.0.0` is meant for a container whose port
+is published on the host's `127.0.0.1` only. They are HTTP only: the agent has no
 use for them, since the tools already take an `index_id`.
 
 | Route | Result |

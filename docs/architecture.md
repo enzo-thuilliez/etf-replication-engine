@@ -1,6 +1,6 @@
 # Architecture
 
-How the pieces fit together as of Phase 3. The domain problem is in
+How the pieces fit together as of Phase 5. The domain problem is in
 [PROJECT.md](../PROJECT.md), the data model and tool shapes in [SPECS.md](SPECS.md), and the
 tool and agent contract in [AGENTS.md](../AGENTS.md). Decisions with trade-offs are recorded in
 [DECISIONS.md](../DECISIONS.md).
@@ -34,7 +34,7 @@ flowchart LR
 | --- | --- | --- |
 | `engine` | All the numbers: data model and validation, tracking error, LP/MIP basket optimization, rebalance simulation. Pure and deterministic, with no I/O beyond the embedded dataset. | Rust functions `optimize_basket`, `compute_tracking_error`, `simulate_rebalance` over a `Dataset` |
 | `mcp-server` (MCP) | Serves the three functions as MCP tools for LLM clients. | `mcp-server` (stdio); see [mcp-usage.md](mcp-usage.md) |
-| `mcp-server` (HTTP) | Serves the same three functions, plus read-only `GET /indices/{id}` and `GET /securities`, for the dashboard. | `mcp-server http [--port N]`; see [SPECS.md §2](SPECS.md) |
+| `mcp-server` (HTTP) | Serves the same three functions, plus read-only `GET /indices/{id}` and `GET /securities`, for the dashboard. | `mcp-server http [--host ADDR] [--port N]`; see [SPECS.md §2](SPECS.md) |
 | `web` | Dashboard: optimize workflow, composition view, tracking error panel, rebalance view, chat panel shell. | Browser; see [dashboard.md](dashboard.md) |
 | `src/agent` | LangChain + Azure OpenAI agent over the MCP tools, under the AGENTS.md behavior contract (every number from a tool, ask when ambiguous, report tool failures exactly, chain tools). | `make run-agent` (terminal chat); see [agent.md](agent.md) |
 
@@ -78,4 +78,6 @@ The web chat panel is still a disabled shell: how it reaches the agent is an ope
 - **Determinism.** The dataset is embedded at build time and the solver runs single-threaded
   with fixed settings, so identical inputs give identical outputs (AGENTS.md principle 2).
 - **Local only.** The HTTP API binds to `127.0.0.1` with no auth and no CORS. The dashboard
-  reaches it through its dev proxy. Deployment is post-MVP (see `docker-compose.yml`).
+  reaches it through a proxy: Vite in development, nginx in Docker. In Docker the API binds
+  `0.0.0.0` inside its container, but compose publishes every port on the host's `127.0.0.1`
+  only ([deployment.md](deployment.md)).
