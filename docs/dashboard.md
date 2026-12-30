@@ -26,8 +26,8 @@ Open the URL Vite prints. The dev server forwards `/api/*` to `127.0.0.1:8080`
 the API is not running, the page says so ("API unavailable … is it running (make run-api)?")
 instead of failing silently.
 
-There is no production build to serve yet: the dashboard is a dev-only app until the
-post-MVP phase.
+To run the production build instead, use Docker: `make docker-up` serves it with nginx on
+<http://127.0.0.1:8081>, with `/api/*` forwarded the same way ([deployment.md](deployment.md)).
 
 ## The workflow
 
