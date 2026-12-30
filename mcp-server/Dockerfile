@@ -15,6 +15,8 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY engine engine
 COPY mcp-server mcp-server
+# Every workspace member must be present for cargo to load the workspace.
+COPY engine-wasm engine-wasm
 COPY data data
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
