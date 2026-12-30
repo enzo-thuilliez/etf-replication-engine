@@ -41,3 +41,35 @@ cost. It only chooses among the L1-optimal baskets, the one with the most even d
   tolerance on the fixed value, for no practical gain over a small `ε`.
 - *A true quadratic term.* Needs a QP/MIQP solver path through `good_lp`; out of the v0 LP/MIP
   scope (SPECS §4).
+
+## 0002: Docker images: nginx in front of the dashboard, the server bundled in the agent
+
+**Context.** Phase 5 makes the project runnable with Docker. Three questions had more than one
+reasonable answer: how the dashboard reaches the API outside Vite's dev server, how the API is
+exposed when it has no auth, and how the agent, which starts `mcp-server` itself over stdio,
+gets a server in a container.
+
+**Decision.**
+- The dashboard's build is served by **nginx**, which forwards `/api/*` to the API with the
+  prefix stripped, exactly as the Vite dev proxy does. The app keeps one origin and the API
+  keeps no CORS.
+- `mcp-server http` gains **`--host`** (default `127.0.0.1`). The container passes `0.0.0.0`,
+  and compose publishes every port on the host's **`127.0.0.1` only**.
+- The **agent image carries its own `mcp-server` binary** and keeps the stdio transport. It does
+  not talk to the `api` service.
+
+**Consequences.**
+- No change to the app, the API routes or the agent code: Docker only packages what runs
+  locally.
+- Nothing is reachable from another machine without editing `docker-compose.yml` on purpose.
+- The HiGHS build is repeated in the agent's Dockerfile (one stage each, no shared base image),
+  and the agent image is larger (489 MB, mostly the Python dependencies).
+
+**Alternatives considered.**
+- *axum serving the static files.* One container fewer, but it mixes the dashboard into the
+  engine's server crate, which AGENTS.md keeps free of front-end concerns.
+- *CORS on the API and the dashboard calling it directly.* Needs a configurable API URL in the
+  build and an allowed origin, for no gain on one machine.
+- *The agent calling the `api` service over HTTP or MCP-over-HTTP.* Changes the agent's
+  transport and adds a dependency between services; stdio keeps it identical to
+  `make run-agent`.

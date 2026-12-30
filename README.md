@@ -19,9 +19,10 @@ engine finds the basket that tracks the index as closely as possible for the lea
 and an agent lets you ask for it in plain language: *"rebalance against the new weights, keep
 turnover under 5%, what does it cost me in tracking error?"*
 
-> **Status:** the optimizer, the MCP tools and the HTTP API work. The agent runs as a terminal
-> chat ([docs/agent.md](docs/agent.md)); the dashboard and the evaluation are in progress. See the
-> [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).
+> **Status:** the optimizer, the MCP tools, the HTTP API and the dashboard work. The agent runs as
+> a terminal chat ([docs/agent.md](docs/agent.md)) and has an evaluation harness
+> ([eval/](eval/)). Everything runs locally or in Docker ([docs/deployment.md](docs/deployment.md)).
+> See the [roadmap](https://github.com/enzo-thuilliez/etf-replication-engine/milestones).
 
 ## What it does
 
@@ -83,6 +84,21 @@ make run-api    # HTTP API on 127.0.0.1:8080
 make run-web    # dashboard dev server (proxies /api to make run-api)
 make run-agent  # agent
 ```
+
+## Run with Docker
+
+Only Docker is needed:
+
+```sh
+make docker-up      # API on 127.0.0.1:8080, dashboard on http://127.0.0.1:8081
+make docker-agent   # terminal chat with the agent (Azure settings in your dotenv file)
+make docker-down
+```
+
+Both ports stay on `127.0.0.1`: the API has no auth. Details in
+[docs/deployment.md](docs/deployment.md).
+
+## Contributing
 
 `make help` lists every target. Humans and coding agents follow the same workflow:
 [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

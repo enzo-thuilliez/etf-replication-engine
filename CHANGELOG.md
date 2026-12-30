@@ -87,6 +87,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   forwarded to the HTTP API as in dev.
 - CI builds the three Docker images (hadolint, no push) and validates `docker-compose.yml`;
   Dependabot bumps the base images.
+- Docker docs: README "Run with Docker", `docs/deployment.md`, and ADR 0002 on the image design.
 
 ### Changed
 
