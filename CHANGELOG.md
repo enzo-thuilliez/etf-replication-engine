@@ -81,6 +81,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   healthcheck.
 - `src/agent/Dockerfile`: the terminal agent with `mcp-server` bundled, Azure settings from the
   environment only.
+- `docker-compose.yml` turned on: API and dashboard on `127.0.0.1` (`make docker-up`), the agent
+  with `make docker-agent`.
 
 ### Changed
 
