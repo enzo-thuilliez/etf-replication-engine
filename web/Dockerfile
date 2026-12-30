@@ -15,7 +15,8 @@ RUN pnpm run build
 
 # nginx-unprivileged runs as a non-root user and listens on 8080.
 FROM nginxinc/nginx-unprivileged:1-alpine AS runtime
-ENV API_UPSTREAM=http://api:8080
+ENV API_UPSTREAM=http://api:8080 \
+    AGENT_UPSTREAM=http://agent-api:8090
 # The image's entrypoint renders /etc/nginx/templates/*.template into conf.d with envsubst,
 # replacing only variables set in the environment (so nginx's own $uri is left alone).
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template

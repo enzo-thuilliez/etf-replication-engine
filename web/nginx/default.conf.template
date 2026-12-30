@@ -1,4 +1,5 @@
-# Rendered by the nginx image's entrypoint: ${API_UPSTREAM} comes from the environment.
+# Rendered by the nginx image's entrypoint: ${API_UPSTREAM} and ${AGENT_UPSTREAM} come from the
+# environment.
 server {
     listen 8080;
     server_name _;
@@ -9,6 +10,19 @@ server {
         proxy_pass ${API_UPSTREAM}/;
         proxy_set_header Host $host;
         proxy_read_timeout 60s;
+    }
+
+    # Same contract as the Vite dev proxy: /agent/chat -> ${AGENT_UPSTREAM}/chat (ADR 0003).
+    # Resolved at request time through Docker's DNS, so nginx starts even when the chat service
+    # is not running; the panel then gets a 502 and says the agent is unavailable.
+    location /agent/ {
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $agent_upstream ${AGENT_UPSTREAM};
+        rewrite ^/agent/(.*)$ /$1 break;
+        proxy_pass $agent_upstream;
+        proxy_set_header Host $host;
+        # A turn can chain several tool calls and model round trips.
+        proxy_read_timeout 180s;
     }
 
     # Vite puts content-hashed files under /assets: safe to cache for good.
