@@ -88,6 +88,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CI builds the three Docker images (hadolint, no push) and validates `docker-compose.yml`;
   Dependabot bumps the base images.
 - Docker docs: README "Run with Docker", `docs/deployment.md`, and ADR 0002 on the image design.
+- `engine-wasm`: `compute_tracking_error` and `simulate_rebalance` compiled to WebAssembly (the
+  engine's optimizer moves behind a default `solver` feature); `make wasm`.
 
 ### Changed
 
