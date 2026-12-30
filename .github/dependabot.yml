@@ -43,3 +43,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: docker
+    directories: ["/mcp-server", "/web", "/src/agent"]
+    schedule:
+      interval: weekly
+    labels: ["type:deps", "area:ci"]
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docker:
+        patterns: ["*"]
