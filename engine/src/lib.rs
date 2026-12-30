@@ -6,6 +6,9 @@
 
 pub mod dataset;
 pub mod model;
+/// The LP/MIP optimizer (HiGHS through `good_lp`): only with the `solver` feature, on by
+/// default. Without it the crate has no C++ dependency and builds for `wasm32`.
+#[cfg(feature = "solver")]
 pub mod optimize;
 pub mod rebalance;
 pub mod synthetic;
@@ -16,6 +19,7 @@ pub use model::{
     Basket, BasketPosition, Constraints, Index, IndexConstituent, Security, ToolError, Trade,
     TradeDirection,
 };
+#[cfg(feature = "solver")]
 pub use optimize::{optimize_basket, OptimizeRequest, OptimizeResult};
 pub use rebalance::{simulate_rebalance, RebalanceRequest, RebalanceResult};
 pub use tracking_error::{compute_tracking_error, TrackingErrorReport, TrackingErrorRequest};

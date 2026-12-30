@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval docker-up docker-down docker-agent
+.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval docker-up docker-down docker-agent wasm
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -56,3 +56,6 @@ docker-down: ## Stop the Docker services
 
 docker-agent: ## Chat with the agent in Docker (Azure settings from your dotenv file)
 	docker compose run --rm --build agent
+
+wasm: ## Build the engine's tracking error and rebalance for the browser (engine-wasm, wasm32)
+	cargo build -p engine-wasm --target wasm32-unknown-unknown --release

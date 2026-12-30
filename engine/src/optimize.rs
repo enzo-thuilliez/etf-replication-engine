@@ -50,7 +50,7 @@ use crate::model::{Basket, BasketPosition, Constraints, ToolError};
 use crate::tracking_error::{compute_tracking_error, TrackingErrorRequest, BPS_PER_UNIT};
 
 /// Solver weights below this are reported as 0 and dropped from the basket.
-pub const ZERO_WEIGHT_TOLERANCE: f64 = 1e-9;
+pub use crate::model::ZERO_WEIGHT_TOLERANCE;
 /// Weight of the tie-break term against the L1 term. Small enough that the tie-break never
 /// buys a lower secondary cost with a higher L1 cost (its marginal cost stays far below 1).
 const TIE_BREAK_WEIGHT: f64 = 1e-3;

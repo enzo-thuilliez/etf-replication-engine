@@ -15,8 +15,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::Dataset;
-use crate::model::{Basket, Constraints, ToolError, Trade, TradeDirection};
-use crate::optimize::ZERO_WEIGHT_TOLERANCE;
+use crate::model::{Basket, Constraints, ToolError, Trade, TradeDirection, ZERO_WEIGHT_TOLERANCE};
 
 /// Input of `simulate_rebalance`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -277,6 +276,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "solver")]
     fn chains_with_optimize_basket() {
         // The AGENTS.md chain: optimize, then cost the move from what is held.
         let data = Dataset::builtin().expect("builtin dataset");

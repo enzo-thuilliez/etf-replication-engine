@@ -107,6 +107,7 @@ Both ports stay on `127.0.0.1`: the API has no auth. Details in
 
 ```text
 engine/        Rust: optimization library
+engine-wasm/   Rust: tracking error and rebalance compiled to WebAssembly
 mcp-server/    Rust: MCP tools + HTTP API over the engine
 web/           React dashboard
 src/agent/     Python agent (MCP client)
