@@ -62,6 +62,35 @@ What to try:
 - "Rebalance the fund." This is ambiguous, so the agent should ask which constraints and which
   current basket to use.
 
+## Chat over HTTP
+
+`make run-agent-api` (or `uv run python -m agent.server [--host ADDR] [--port N]`) serves the
+same agent on `127.0.0.1:8090`, for the dashboard's chat panel (ADR 0003). It needs the same
+Azure settings as the terminal chat, and refuses to start without them.
+
+- `POST /chat` takes the whole conversation and returns the reply and the tool calls of the
+  turn. The server keeps no session: send the earlier user and assistant messages each time.
+
+  ```json
+  {"messages": [{"role": "user", "content": "TE of 50/50 AAPL MSFT over 60 days?"}]}
+  ```
+
+  ```json
+  {
+    "reply": "...",
+    "tool_calls": [
+      {"name": "compute_tracking_error", "args": {"...": "..."}, "ok": true, "error": null}
+    ]
+  }
+  ```
+
+  A failed tool call has `ok: false` and the engine's error in `error`. A failure of the model
+  or of the MCP session is a `502` with `{"kind": "agent_error", "reason": ...}`. An invalid
+  conversation (empty, not ending with the user, unknown role) is a `422`.
+- `GET /health` answers `{"status": "ok"}`.
+
+Like the HTTP API, it has no authentication: keep it on `127.0.0.1`.
+
 ## How it is built
 
 | Module | Role |

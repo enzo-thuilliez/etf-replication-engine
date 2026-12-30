@@ -1,4 +1,4 @@
-# The HTTP API and the dashboard, plus the terminal agent on demand.
+# The HTTP API, the dashboard and the agent chat service, plus the terminal agent on demand.
 #
 #   docker compose up --build          # API on 127.0.0.1:8080, dashboard on http://127.0.0.1:8081
 #   docker compose run --rm agent      # terminal chat (Azure settings from .env, see .env.example)
@@ -29,12 +29,37 @@ services:
     image: etf-replication-engine/web
     environment:
       API_UPSTREAM: http://api:8080
+      AGENT_UPSTREAM: http://agent-api:8090
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+  # The agent behind the dashboard's chat panel (ADR 0003), reached only through the web
+  # service's /agent/ proxy: no host port. It needs the Azure settings from .env; without them it
+  # exits at start naming the missing variables (`docker compose logs agent-api`), and the rest
+  # of the stack keeps working.
+  agent-api:
+    build:
+      context: .
+      dockerfile: src/agent/Dockerfile
+    image: etf-replication-engine/agent
+    entrypoint: ["python", "-m", "agent.server", "--host", "0.0.0.0", "--port", "8090"]
+    env_file:
+      - path: .env
+        required: false
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+    restart: on-failure:3
 
   # Not started by `docker compose up`: run it with `docker compose run --rm agent`. It starts
   # its own mcp-server over stdio, so it does not depend on the api service.

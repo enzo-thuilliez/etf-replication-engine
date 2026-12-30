@@ -88,6 +88,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CI builds the three Docker images (hadolint, no push) and validates `docker-compose.yml`;
   Dependabot bumps the base images.
 - Docker docs: README "Run with Docker", `docs/deployment.md`, and ADR 0002 on the image design.
+- Agent chat service: `POST /chat` (stateless, reply plus the tool calls of the turn) with
+  FastAPI; `make run-agent-api`.
+- `agent-api` compose service: the chat service behind the dashboard, through nginx `/agent/*`.
 
 ### Changed
 
