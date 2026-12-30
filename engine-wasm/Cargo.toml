@@ -1,0 +1,20 @@
+[package]
+name = "engine-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "WebAssembly build of the engine's tracking error and rebalance simulation, for in-browser recomputation. The optimizer stays on the server (HiGHS is C++)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Without the `solver` feature: no HiGHS, so the crate builds for wasm32-unknown-unknown.
+engine = { path = "../engine", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+
+[lints]
+workspace = true

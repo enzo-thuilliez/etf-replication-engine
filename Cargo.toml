@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["engine", "mcp-server"]
+members = ["engine", "mcp-server", "engine-wasm"]
 
 [workspace.package]
 version = "0.1.0"
@@ -27,6 +27,8 @@ axum = "0.8"
 # Test-only: drive the axum router without a server.
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
+# JavaScript bindings of the WASM build (engine-wasm).
+wasm-bindgen = "0.2"
 
 # Shared lints: every member opts in with `[lints] workspace = true`.
 [workspace.lints.rust]

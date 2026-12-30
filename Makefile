@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval
+.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval wasm
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -47,3 +47,6 @@ run-agent: ## Chat with the agent in the terminal (needs the Azure OpenAI variab
 
 eval: ## Score the agent on the golden scenarios (needs the Azure OpenAI variables)
 	uv run python -m agent.evals
+
+wasm: ## Build the engine's tracking error and rebalance for the browser (engine-wasm, wasm32)
+	cargo build -p engine-wasm --target wasm32-unknown-unknown --release

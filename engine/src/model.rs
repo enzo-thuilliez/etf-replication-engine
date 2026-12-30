@@ -14,6 +14,9 @@ use thiserror::Error;
 /// How far a basket's weights may sum away from `1.0` and still count as fully invested.
 pub const WEIGHT_SUM_TOLERANCE: f64 = 1e-6;
 
+/// Weights (or weight changes) at or below this are solver noise: reported as 0, no trade.
+pub const ZERO_WEIGHT_TOLERANCE: f64 = 1e-9;
+
 /// A single tradable security in the v0 universe.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

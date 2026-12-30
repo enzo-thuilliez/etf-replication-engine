@@ -30,9 +30,12 @@ person asking for the change writes in another language.
 
 This is a polyglot monorepo, not a single-language project:
 
-- `Cargo.toml` (root) — Rust workspace, members `engine` and `mcp-server`.
+- `Cargo.toml` (root) — Rust workspace, members `engine`, `mcp-server` and `engine-wasm`.
 - `engine/` — Rust library crate. All optimization logic (basket optimization, tracking-error
   computation, rebalance simulation) lives here. No MCP or HTTP concerns in this crate.
+- `engine-wasm/` — Rust crate: `compute_tracking_error` and `simulate_rebalance` compiled to
+  WebAssembly (engine without its `solver` feature, so no HiGHS), for in-browser recomputation.
+  The optimizer is not in it.
 - `mcp-server/` — Rust binary crate. Depends on `engine` via a path dependency. Exposes the
   engine as MCP tools (`rmcp`) and as an `axum` HTTP API for the web dashboard. Both interfaces
   should call the same `engine` functions — don't duplicate optimization logic here.

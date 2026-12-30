@@ -22,13 +22,16 @@ name = "gen-returns"
 path = "src/bin/gen_returns.rs"
 
 [dependencies]
-good_lp.workspace = true
+good_lp = { workspace = true, optional = true }
 serde.workspace = true
 schemars = { workspace = true, optional = true }
 ts-rs = { workspace = true, optional = true }
 thiserror.workspace = true
 
 [features]
+default = ["solver"]
+# The LP/MIP optimizer (`optimize_basket`). Off for the WASM build (HiGHS is C++).
+solver = ["dep:good_lp"]
 # Derives `schemars::JsonSchema` on the tool input and output types (used by mcp-server).
 schema = ["dep:schemars"]
 # Derives `ts_rs::TS` on the same types; `cargo test -p engine --features ts` writes them to
