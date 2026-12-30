@@ -107,8 +107,23 @@ trades. The engine is deterministic, so the same input always gives these figure
 
 ## Agent chat
 
-The panel on the right is a placeholder: its input is disabled until the agent is built in
-Phase 3. It makes no network or LLM call.
+The panel on the right chats with the agent (ADR 0003). Start the chat service next to the API:
+
+```bash
+make run-api         # 127.0.0.1:8080, the numbers
+make run-agent-api   # 127.0.0.1:8090, the agent (needs the Azure OpenAI variables)
+make run-web         # the dev server forwards /api/* and /agent/* to them
+```
+
+Each answer lists the engine tool calls behind it, with `ok` or the engine's error, so every
+figure can be traced to a tool. The panel sends the whole conversation each turn; reloading the
+page starts a new one. If the chat service is not running, the panel says so, and the rest of
+the dashboard keeps working.
+
+![The chat panel: an answer with its tool call, then an unknown ticker reported as the engine's error](images/dashboard-chat.png)
+
+The screenshot was taken with a scripted model in place of Azure OpenAI (the replies are canned),
+against the real engine: the tool calls and the error are the engine's.
 
 ## Develop
 
