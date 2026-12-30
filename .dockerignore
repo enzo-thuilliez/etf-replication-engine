@@ -15,8 +15,9 @@ web/node_modules/
 web/dist/
 node_modules/
 
-# Local data & dev artifacts
-data/
+# Local data & dev artifacts. The tracked CSVs are compiled into the engine (include_str!).
+data/*
+!data/*.csv
 db/
 notebook/
 .ipynb_checkpoints/
@@ -30,6 +31,7 @@ notebook/
 .vscode/
 .idea/
 
-# Docs (not needed inside images)
+# Docs (not needed inside images). README.md stays: pyproject.toml names it as the readme.
 docs/
 *.md
+!README.md

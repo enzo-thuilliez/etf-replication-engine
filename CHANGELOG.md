@@ -77,6 +77,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Manual **Eval** workflow: scores the agent on GitHub with the Azure secrets and uploads the report.
 - `mcp-server http --host ADDR`: choose the HTTP bind address (default `127.0.0.1`), for
   containers.
+- `mcp-server/Dockerfile`: the HTTP API (and MCP over stdio) as a small non-root image with a
+  healthcheck.
 
 ### Changed
 
