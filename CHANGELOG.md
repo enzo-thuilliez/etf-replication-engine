@@ -85,6 +85,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with `make docker-agent`.
 - `web/Dockerfile`: the dashboard's production build served by unprivileged nginx, with `/api`
   forwarded to the HTTP API as in dev.
+- CI builds the three Docker images (hadolint, no push) and validates `docker-compose.yml`;
+  Dependabot bumps the base images.
 
 ### Changed
 
