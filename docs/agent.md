@@ -5,7 +5,7 @@ about replicating `us_large_cap_30` by calling the engine's three tools through 
 and it follows the behavior contract in [AGENTS.md](../AGENTS.md): every figure comes from a
 tool, it asks when a request is ambiguous, and it reports a tool's error as the tool gave it.
 
-For now it runs as a chat in the terminal. The dashboard's chat panel is not wired to it yet.
+It runs as a chat in the terminal, and over HTTP behind the dashboard's chat panel.
 
 ## Configure
 

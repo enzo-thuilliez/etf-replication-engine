@@ -17,8 +17,8 @@ same expectations. See [PROJECT.md](PROJECT.md) for the domain background behind
 >
 > The three tools below are implemented in `engine` and served over MCP (stdio) by
 > `mcp-server`. The agent (`src/agent/`) follows the behavior contract below and runs as a
-> terminal chat (`make run-agent`, see [docs/agent.md](docs/agent.md)). The dashboard's chat
-> panel is not wired to it yet, and the agent is not yet evaluated against a real model.
+> terminal chat (`make run-agent`) and behind the dashboard's chat panel (`make run-agent-api`,
+> see [docs/agent.md](docs/agent.md)). The agent is not yet evaluated against a real model.
 
 **Language:** everything in this repository is written in English — docs, code, comments,
 docstrings, commit messages, tool descriptions, and error messages. This holds even when the
