@@ -1,38 +1,51 @@
-# Docker/Compose orchestration is intentionally NOT active during the MVP phase.
+# The HTTP API and the dashboard, plus the terminal agent on demand.
 #
-# Rationale: while the engine and MCP server are still under active development, running
-# `cargo run` / `npm run dev` / `uv run` directly is faster to iterate with than rebuilding
-# images on every change, and there's no deployment target yet that requires containerization.
-# This file is a placeholder for the post-MVP productionization phase — see the roadmap
-# referenced in README.md.
+#   docker compose up --build          # API on 127.0.0.1:8080, dashboard on http://127.0.0.1:8081
+#   docker compose run --rm agent      # terminal chat (Azure settings from .env, see .env.example)
+#   docker compose down
 #
-# Uncomment and fill in service definitions once each component is implemented.
+# Local development without Docker stays as it was (make run-api, make run-web, make run-agent):
+# it is faster to iterate with than rebuilding images.
+#
+# The API has no auth (docs/SPECS.md §5): both ports are published on 127.0.0.1 only, so
+# nothing is reachable from another machine.
 
-# version: "3.9"
-#
-# services:
-#   mcp-server:
-#     build:
-#       context: .
-#       dockerfile: mcp-server/Dockerfile
-#     ports:
-#       - "8787:8787"
-#     env_file: .env
-#     volumes:
-#       - ./db:/app/db
-#
-#   web:
-#     build:
-#       context: ./web
-#     ports:
-#       - "5173:5173"
-#     depends_on:
-#       - mcp-server
-#
-#   agent:
-#     build:
-#       context: .
-#       dockerfile: src/agent/Dockerfile
-#     env_file: .env
-#     depends_on:
-#       - mcp-server
+name: etf-replication-engine
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: mcp-server/Dockerfile
+    image: etf-replication-engine/api
+    ports:
+      - "127.0.0.1:8080:8080"
+    # The image's HEALTHCHECK asks for GET /securities; restart it if the process dies.
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+    image: etf-replication-engine/web
+    environment:
+      API_UPSTREAM: http://api:8080
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Not started by `docker compose up`: run it with `docker compose run --rm agent`. It starts
+  # its own mcp-server over stdio, so it does not depend on the api service.
+  agent:
+    profiles: ["agent"]
+    build:
+      context: .
+      dockerfile: src/agent/Dockerfile
+    image: etf-replication-engine/agent
+    env_file:
+      - path: .env
+        required: false
+    stdin_open: true
+    tty: true
