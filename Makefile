@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval
+.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval docker-up docker-down docker-agent
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -47,3 +47,12 @@ run-agent: ## Chat with the agent in the terminal (needs the Azure OpenAI variab
 
 eval: ## Score the agent on the golden scenarios (needs the Azure OpenAI variables)
 	uv run python -m agent.evals
+
+docker-up: ## Build and start the API (127.0.0.1:8080) and the dashboard (127.0.0.1:8081) in Docker
+	docker compose up --build -d
+
+docker-down: ## Stop the Docker services
+	docker compose down
+
+docker-agent: ## Chat with the agent in Docker (Azure settings from your dotenv file)
+	docker compose run --rm --build agent
