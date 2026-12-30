@@ -16,8 +16,9 @@
 //!   [`RequestError`] body (`{"kind": "invalid_request", "reason": ...}`), so every error the
 //!   dashboard sees is JSON with a `kind`.
 //!
-//! No auth and no CORS: the server binds to `127.0.0.1` only (see `main.rs`) and the dashboard
-//! reaches it through its dev proxy.
+//! No auth and no CORS: the server binds to `127.0.0.1` by default (see `main.rs`) and the
+//! dashboard reaches it through a proxy (Vite in dev). A container binds `0.0.0.0` inside its
+//! own network namespace; publishing that port beyond the local machine is not supported.
 
 use std::sync::Arc;
 

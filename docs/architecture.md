@@ -34,7 +34,7 @@ flowchart LR
 | --- | --- | --- |
 | `engine` | All the numbers: data model and validation, tracking error, LP/MIP basket optimization, rebalance simulation. Pure and deterministic, with no I/O beyond the embedded dataset. | Rust functions `optimize_basket`, `compute_tracking_error`, `simulate_rebalance` over a `Dataset` |
 | `mcp-server` (MCP) | Serves the three functions as MCP tools for LLM clients. | `mcp-server` (stdio); see [mcp-usage.md](mcp-usage.md) |
-| `mcp-server` (HTTP) | Serves the same three functions, plus read-only `GET /indices/{id}` and `GET /securities`, for the dashboard. | `mcp-server http [--port N]`; see [SPECS.md §2](SPECS.md) |
+| `mcp-server` (HTTP) | Serves the same three functions, plus read-only `GET /indices/{id}` and `GET /securities`, for the dashboard. | `mcp-server http [--host ADDR] [--port N]`; see [SPECS.md §2](SPECS.md) |
 | `web` | Dashboard: optimize workflow, composition view, tracking error panel, rebalance view, chat panel shell. | Browser; see [dashboard.md](dashboard.md) |
 | `src/agent` | LangChain + Azure OpenAI agent over the MCP tools, under the AGENTS.md behavior contract (every number from a tool, ask when ambiguous, report tool failures exactly, chain tools). | `make run-agent` (terminal chat); see [agent.md](agent.md) |
 
