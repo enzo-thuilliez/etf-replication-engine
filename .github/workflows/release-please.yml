@@ -1,0 +1,34 @@
+name: release-please
+
+# On every push to main, release-please keeps a release PR open with the next version, computed
+# from the conventional commits since the last tag. Merging that PR tags vX.Y.Z and creates the
+# GitHub release; the tag then starts the Release images workflow. See docs/releasing.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      # A PR or tag created with the default GITHUB_TOKEN starts no workflow: the release PR
+      # would never get its required checks, and the tag would not start Release images. With
+      # a RELEASE_PLEASE_TOKEN secret (a fine-grained token: contents and pull requests, read
+      # and write, this repository only) both work; without it the action still runs.
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

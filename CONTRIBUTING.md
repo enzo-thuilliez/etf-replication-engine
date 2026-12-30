@@ -83,5 +83,6 @@ way.
 - [docs/SPECS.md](docs/SPECS.md) when a data type, tool schema or v0 scope changes.
 - [AGENTS.md](AGENTS.md) when the MCP tool or agent behaviour contract changes, in the same PR.
 - [DECISIONS.md](DECISIONS.md) for decisions with trade-offs (add an ADR).
-- [CHANGELOG.md](CHANGELOG.md) under `Unreleased` for every PR.
+- [CHANGELOG.md](CHANGELOG.md) under `Unreleased` for every PR. Releases are cut by release-please
+  ([docs/releasing.md](docs/releasing.md)).
 - The [milestones](https://github.com/enzo-thuilliez/etf-replication-engine/milestones) when the plan changes (one milestone per phase, its deliverables in the description; open a phase's issues when it starts).
