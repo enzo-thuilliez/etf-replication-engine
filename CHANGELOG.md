@@ -75,6 +75,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `make eval`: runs the configured Azure model on the golden scenarios and writes the score report
   under `eval/reports/`.
 - Manual **Eval** workflow: scores the agent on GitHub with the Azure secrets and uploads the report.
+- Agent chat service: `POST /chat` (stateless, reply plus the tool calls of the turn) with
+  FastAPI; `make run-agent-api`.
 
 ### Changed
 

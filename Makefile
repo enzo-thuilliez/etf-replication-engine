@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent eval
+.PHONY: help check build test lint fmt gen-types run-engine run-mcp run-api run-web run-agent run-agent-api eval
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -44,6 +44,9 @@ run-web: ## Run the web dashboard (Vite dev server)
 
 run-agent: ## Chat with the agent in the terminal (needs the Azure OpenAI variables)
 	uv run python -m agent
+
+run-agent-api: ## Serve the agent over HTTP for the dashboard chat (127.0.0.1:8090)
+	uv run python -m agent.server
 
 eval: ## Score the agent on the golden scenarios (needs the Azure OpenAI variables)
 	uv run python -m agent.evals
