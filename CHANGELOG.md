@@ -79,6 +79,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   containers.
 - `mcp-server/Dockerfile`: the HTTP API (and MCP over stdio) as a small non-root image with a
   healthcheck.
+- `src/agent/Dockerfile`: the terminal agent with `mcp-server` bundled, Azure settings from the
+  environment only.
 
 ### Changed
 
